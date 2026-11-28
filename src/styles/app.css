@@ -90,10 +90,11 @@
 
 /*
  * 代码块：定稿原型里是「纸面卡」——与正文同色系的 --muted 底、1px 边框、
- * 4px 圆角、18px 20px 内边距。Shiki 会把浅色主题背景写进 <pre> 的内联
- * style（github-light 的 #fff），所以这里必须用 !important 拉回主题色。
+ * 4px 圆角、18px 20px 内边距。详情页 .a-prose 与首页日记 .a-entry-text
+ * 共用这套规则。Shiki 会把浅色主题背景写进 <pre> 的内联 style
+ * （github-light 的 #fff），所以这里必须用 !important 拉回主题色。
  */
-.a-prose .astro-code {
+:is(.a-prose, .a-entry-text) .astro-code {
   margin: 1.6em 0;
   padding: 18px 20px;
   border: 1px solid hsl(var(--border));
@@ -103,28 +104,28 @@
 }
 
 /* 深色模式下 Shiki 的 token 颜色来自 --shiki-dark，底色仍统一用纸面色。 */
-html.dark .a-prose .astro-code span {
+html.dark :is(.a-prose, .a-entry-text) .astro-code span {
   color: var(--shiki-dark) !important;
   background-color: transparent !important;
 }
 
-html.dark .a-prose .astro-code {
+html.dark :is(.a-prose, .a-entry-text) .astro-code {
   background-color: hsl(var(--muted)) !important;
 }
 
-.a-prose .astro-code code {
+:is(.a-prose, .a-entry-text) .astro-code code {
   font-family: var(--font-mono);
   font-size: 13px;
   line-height: 1.8;
 }
 
 /* 行内公式：原型为 1.06em，且不参与正文的 1.15em 段落间距节奏。 */
-.a-prose .katex {
+:is(.a-prose, .a-entry-text) .katex {
   font-size: 1.06em;
 }
 
 /* 块级公式：上下各 1px 细线 + 22px 10px 内边距，仿原型的手写公式区。 */
-.a-prose .katex-display {
+:is(.a-prose, .a-entry-text) .katex-display {
   display: block;
   margin: 1.7em 0;
   padding: 22px 10px;
@@ -137,7 +138,7 @@ html.dark .a-prose .astro-code {
   text-align: center;
 }
 
-.a-prose .katex-display .katex {
+:is(.a-prose, .a-entry-text) .katex-display .katex {
   font-size: 1em;
 }
 
