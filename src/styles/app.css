@@ -120,12 +120,12 @@ html.dark :is(.a-prose, .a-entry-text) .astro-code {
 }
 
 /* 行内公式：原型为 1.06em，且不参与正文的 1.15em 段落间距节奏。 */
-.a-prose .katex {
+:is(.a-prose, .a-entry-text) .katex {
   font-size: 1.06em;
 }
 
 /* 块级公式：上下各 1px 细线 + 22px 10px 内边距，仿原型的手写公式区。 */
-.a-prose .katex-display {
+:is(.a-prose, .a-entry-text) .katex-display {
   display: block;
   margin: 1.7em 0;
   padding: 22px 10px;
@@ -138,7 +138,7 @@ html.dark :is(.a-prose, .a-entry-text) .astro-code {
   text-align: center;
 }
 
-.a-prose .katex-display .katex {
+:is(.a-prose, .a-entry-text) .katex-display .katex {
   font-size: 1em;
 }
 
