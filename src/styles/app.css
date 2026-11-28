@@ -90,10 +90,11 @@
 
 /*
  * 代码块：定稿原型里是「纸面卡」——与正文同色系的 --muted 底、1px 边框、
- * 4px 圆角、18px 20px 内边距。Shiki 会把浅色主题背景写进 <pre> 的内联
- * style（github-light 的 #fff），所以这里必须用 !important 拉回主题色。
+ * 4px 圆角、18px 20px 内边距。详情页 .a-prose 与首页日记 .a-entry-text
+ * 共用这套规则。Shiki 会把浅色主题背景写进 <pre> 的内联 style
+ * （github-light 的 #fff），所以这里必须用 !important 拉回主题色。
  */
-.a-prose .astro-code {
+:is(.a-prose, .a-entry-text) .astro-code {
   margin: 1.6em 0;
   padding: 18px 20px;
   border: 1px solid hsl(var(--border));
@@ -103,16 +104,16 @@
 }
 
 /* 深色模式下 Shiki 的 token 颜色来自 --shiki-dark，底色仍统一用纸面色。 */
-html.dark .a-prose .astro-code span {
+html.dark :is(.a-prose, .a-entry-text) .astro-code span {
   color: var(--shiki-dark) !important;
   background-color: transparent !important;
 }
 
-html.dark .a-prose .astro-code {
+html.dark :is(.a-prose, .a-entry-text) .astro-code {
   background-color: hsl(var(--muted)) !important;
 }
 
-.a-prose .astro-code code {
+:is(.a-prose, .a-entry-text) .astro-code code {
   font-family: var(--font-mono);
   font-size: 13px;
   line-height: 1.8;

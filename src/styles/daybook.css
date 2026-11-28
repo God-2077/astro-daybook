@@ -1855,7 +1855,7 @@ html[data-demo="empty"] .a-pager--feed { display: none; }
   color: hsl(var(--card-foreground));
   overflow-wrap: anywhere;
 }
-.a-prose pre {
+:is(.a-prose, .a-entry-text) pre {
   margin: 1.6em 0;
   padding: 18px 20px;
   border: 1px solid hsl(var(--border));
@@ -1868,7 +1868,7 @@ html[data-demo="empty"] .a-pager--feed { display: none; }
   color: hsl(var(--foreground));
   -webkit-overflow-scrolling: touch;
 }
-.a-prose pre code {
+:is(.a-prose, .a-entry-text) pre code {
   display: block;
   padding: 0;
   background: none;
@@ -3354,7 +3354,7 @@ html.a-no-scroll { overflow: hidden; }
   .a-meta { font-size: 11.5px; }
   .a-prose { font-size: 16.5px; line-height: 1.85; margin-top: 24px; padding-top: 24px; }
   .a-prose h2 { font-size: 21px; margin-top: 2em; }
-  .a-prose pre { padding: 14px 14px; font-size: 12px; border-radius: 3px; }
+  :is(.a-prose, .a-entry-text) pre { padding: 14px 14px; font-size: 12px; border-radius: 3px; }
   .a-figure .a-frame { padding: 10px; }
   .a-formula { padding: 20px 4px; font-size: 17px; }
   .a-comments { margin-top: 44px; }
