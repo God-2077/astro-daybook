@@ -69,8 +69,8 @@ importers:
         specifier: 0.35.5
         version: 0.35.5(@types/node@24.19.2)
       twikoo:
-        specifier: 2.0.17
-        version: 2.0.17
+        specifier: ^2.0.18
+        version: 2.0.18
       unist-util-visit:
         specifier: 5.0.0
         version: 5.0.0
@@ -1107,8 +1107,8 @@ packages:
   '@shikijs/vscode-textmate@10.1.0':
     resolution: {integrity: sha512-cVBuhDQjBZaNMTwBquYfPydrUP+E3hE6oYGasx8h6ZrODIM7/r+gxLDXdd66oszbrggZHEntdE6j+5gYIVyMWQ==}
 
-  '@twikoojs/shared@2.0.17':
-    resolution: {integrity: sha512-pE3scZcxAiVrQjpDCtUlZxXax7F3FL7YJS/+epZqJX9Ja9qJWrCxl6Y2aOG7bqzmnnGDR/QNB88jrq67lYtYPQ==}
+  '@twikoojs/shared@2.0.18':
+    resolution: {integrity: sha512-ZUaxTMkHTeD/9LHt7pE6Zt3UCFUSYz3wQ+4PPIhaykCFtcZy7wQBTk4YWLWf3wvXOGgHroNWY8FWYK8PWnjluw==}
 
   '@tybys/wasm-util@0.10.4':
     resolution: {integrity: sha512-W3c4gRigFS0T/Ma4qIYF3GDAc5AQdHb1yL5znJT1Zv1YaD9Kitx656wBjvr19qbiosmZT8lWDM5BEMynUqX65A==}
@@ -2824,8 +2824,8 @@ packages:
     engines: {node: '>=18.0.0'}
     hasBin: true
 
-  twikoo@2.0.17:
-    resolution: {integrity: sha512-TX8y0jUoaIZkTUAvW6zzJoZr9/F8iWmoM/q1DqVROHtjfEqGz2FFLZ8II0yyRu92SL41fodk1Ay/L+xAU7mJhw==}
+  twikoo@2.0.18:
+    resolution: {integrity: sha512-pDupjtvWDLP8q2YutuvhR3oN3AJ9eXDGGWZF5ue29l6wc9FcQJkqBTVbQ13LoYBTb3h5Jr0G3kp98QOwyoExFA==}
 
   typesafe-path@0.2.2:
     resolution: {integrity: sha512-OJabfkAg1WLZSqJAJ0Z6Sdt3utnbzr/jh+NAHoyWHJe8CMSy79Gm085094M9nvTPy22KzTVn5Zq5mbapCI/hPA==}
@@ -3983,7 +3983,7 @@ snapshots:
 
   '@shikijs/vscode-textmate@10.1.0': {}
 
-  '@twikoojs/shared@2.0.17': {}
+  '@twikoojs/shared@2.0.18': {}
 
   '@tybys/wasm-util@0.10.4':
     dependencies:
@@ -6403,9 +6403,9 @@ snapshots:
     optionalDependencies:
       fsevents: 2.3.3
 
-  twikoo@2.0.17:
+  twikoo@2.0.18:
     dependencies:
-      '@twikoojs/shared': 2.0.17
+      '@twikoojs/shared': 2.0.18
 
   typesafe-path@0.2.2: {}
 
