@@ -11,6 +11,7 @@ export function getClientMessages(lang: SiteLang): ClientMessages {
   return {
     themeToLight: translate(lang, 'theme.toggleLight'),
     themeToDark: translate(lang, 'theme.toggleDark'),
+    themeToAuto: translate(lang, 'theme.toggleAuto'),
     loading: translate(lang, 'client.loading'),
     slow: translate(lang, 'client.slow'),
     loaded: translate(lang, 'client.loaded'),

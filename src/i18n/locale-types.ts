@@ -56,6 +56,7 @@ export interface LightboxMessages {
 export interface ClientMessages {
   themeToLight: string;
   themeToDark: string;
+  themeToAuto: string;
   loading: string;
   slow: string;
   loaded: string;

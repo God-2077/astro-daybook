@@ -14,14 +14,17 @@ function systemPrefersDark(): boolean {
   return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches;
 }
 
-function getTheme(): Theme {
-  return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
-}
-
 /** 把偏好解析成实际明暗；`system` 看当前系统设置。 */
 function resolveTheme(preference: ThemePreference): Theme {
   if (preference !== 'system') return preference;
   return systemPrefersDark() ? 'dark' : 'light';
+}
+
+/** 页头主题按钮的切换顺序：浅色 → 深色 → 自动 → 浅色。 */
+function nextPreference(preference: ThemePreference): ThemePreference {
+  if (preference === 'light') return 'dark';
+  if (preference === 'dark') return 'system';
+  return 'light';
 }
 
 /**
@@ -52,6 +55,7 @@ function applyTheme(preference: ThemePreference): void {
   const theme = resolveTheme(preference);
   document.documentElement.classList.toggle('dark', theme === 'dark');
   document.documentElement.dataset.theme = theme;
+  document.documentElement.dataset.themePref = preference;
   syncThemeColor(theme);
   syncThemeControls();
   document.dispatchEvent(new CustomEvent('daybook:theme-change', { detail: { theme } }));
@@ -70,9 +74,10 @@ function setTheme(preference: ThemePreference, persist = true): void {
 
 function syncThemeControls(): void {
   const preference = readThemePreference();
-  const theme = resolveTheme(preference);
+  const next = nextPreference(preference);
+  const label = next === 'light' ? messages.themeToLight : next === 'dark' ? messages.themeToDark : messages.themeToAuto;
   document.querySelectorAll<HTMLButtonElement>('[data-theme-btn]').forEach((button) => {
-    button.setAttribute('aria-label', theme === 'dark' ? messages.themeToLight : messages.themeToDark);
+    button.setAttribute('aria-label', label);
   });
   document.querySelectorAll<HTMLButtonElement>('[data-theme-set]').forEach((button) => {
     button.setAttribute('aria-pressed', String(button.dataset.themeSet === preference));
@@ -97,9 +102,11 @@ function setupThemeWatcher(): void {
 function prepareNextDocument(event: Event): void {
   const next = (event as Event & { newDocument?: Document }).newDocument;
   if (!next) return;
-  const theme = resolveTheme(readThemePreference());
+  const preference = readThemePreference();
+  const theme = resolveTheme(preference);
   next.documentElement.classList.toggle('dark', theme === 'dark');
   next.documentElement.dataset.theme = theme;
+  next.documentElement.dataset.themePref = preference;
   next.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
     meta.setAttribute('content', THEME_COLORS[theme]);
   });
@@ -569,7 +576,7 @@ function onClick(event: MouseEvent): void {
 
   const themeButton = target.closest<HTMLButtonElement>('[data-theme-btn]');
   if (themeButton) {
-    setTheme(getTheme() === 'dark' ? 'light' : 'dark');
+    setTheme(nextPreference(readThemePreference()));
     return;
   }
 

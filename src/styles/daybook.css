@@ -454,10 +454,13 @@ ul, ol { padding: 0; }
 }
 .a-iconbtn:hover { color: hsl(var(--foreground)); background: hsl(var(--accent)); }
 
-/* 主题按钮的双图标 */
-.a-ico-moon { display: none; }
-.dark .a-ico-sun { display: none; }
-.dark .a-ico-moon { display: block; }
+/* 主题按钮的三图标：按偏好显示太阳 / 月亮 / 显示器 */
+.a-ico-moon,
+.a-ico-auto { display: none; }
+html[data-theme-pref="dark"] .a-ico-sun,
+html[data-theme-pref="system"] .a-ico-sun { display: none; }
+html[data-theme-pref="dark"] .a-ico-moon { display: block; }
+html[data-theme-pref="system"] .a-ico-auto { display: block; }
 
 /* 双细线 —— 印刷品报头 */
 .a-mast-rule {

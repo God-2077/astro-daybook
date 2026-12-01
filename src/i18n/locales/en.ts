@@ -70,6 +70,7 @@ const messages = {
 
   'theme.toggleLight': 'Switch to light mode',
   'theme.toggleDark': 'Switch to dark mode',
+  'theme.toggleAuto': 'Switch to auto mode',
   'theme.group': 'Theme',
   'theme.label': 'Theme',
   'theme.light': 'Light',

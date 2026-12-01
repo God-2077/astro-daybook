@@ -83,6 +83,7 @@ const clientI18n = getClientMessages(siteConfig.lang);
   lang={localeMeta.htmlLang}
   data-view={view}
   data-theme-mode={siteConfig.theme}
+  data-theme-pref={siteConfig.theme}
   data-bottom-nav={siteConfig.bottomNav.enabled ? 'on' : 'off'}
   data-meting-api={siteConfig.mdx.meting.api}
   data-meting-timeout={String(siteConfig.mdx.meting.timeout)}
@@ -122,9 +123,11 @@ const clientI18n = getClientMessages(siteConfig.lang);
             (preference === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
           root.classList.toggle('dark', isDark);
           root.dataset.theme = isDark ? 'dark' : 'light';
+          root.dataset.themePref = preference;
           syncThemeColor(isDark);
         } catch {
           root.dataset.theme = 'light';
+          root.dataset.themePref = 'light';
         }
       })();
     </script>
