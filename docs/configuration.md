@@ -78,7 +78,7 @@ export const siteConfig = defineSiteConfig({
 
 - `light` / `dark`：首次访问强制使用浅色或深色。
 - `system`：跟随 `prefers-color-scheme`，系统主题变化时实时跟随。
-- 抽屉底部提供「浅色 / 深色 / 自动」三个选项。用户手动选择后写入 `localStorage['daybook-theme']`，优先级高于 `theme`。
+- 页头主题按钮按「浅色 → 深色 → 自动」循环，图标对应当前偏好（太阳 / 月亮 / 显示器）；抽屉底部也提供「浅色 / 深色 / 自动」三个选项。用户手动选择后写入 `localStorage['daybook-theme']`，优先级高于 `theme`。
 - `<html data-theme-mode>` 输出配置值，首屏内联脚本在样式加载前应用主题，`<meta name="theme-color">` 同步更新。
 
 ## 首页与导航

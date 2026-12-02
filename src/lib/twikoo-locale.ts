@@ -3,7 +3,7 @@
  *
  * Twikoo 会把 `lang` 转成小写后查表，`zh-CN` 与 `en` 直接内置在主包里，
  * 其余语言从 `${localeBaseUrl}/locales/<locale>.js` 动态加载。
- * 映射与 twikoo@2.0.17 的主包保持一致，升级 Twikoo 时请复核。
+ * 映射与 twikoo@2.0.18 的主包保持一致，升级 Twikoo 时请复核。
  */
 const TWIKOO_LOCALE_IDS: Record<string, string> = {
   zh: 'zh-CN',

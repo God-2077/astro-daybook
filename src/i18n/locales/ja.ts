@@ -57,6 +57,7 @@ const messages = {
 
   'theme.toggleLight': 'ライトモードに切り替え',
   'theme.toggleDark': 'ダークモードに切り替え',
+  'theme.toggleAuto': '自動モードに切り替え',
   'theme.group': 'テーマ',
   'theme.label': 'テーマ',
   'theme.light': 'ライト',
