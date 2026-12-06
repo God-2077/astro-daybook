@@ -181,12 +181,10 @@ const regularNovemberAt = home.indexOf(
 );
 assert.ok(pinnedSectionAt > -1, '置顶日记应单独成组');
 assert.match(home, /a-month-label">置顶</, '置顶节标题应为「置顶」');
-assert.match(
-  home.slice(pinnedSectionAt, regularNovemberAt),
-  /a-month-count">\s*2026 年 11 月/,
-  '同月置顶应在分组标题旁显示年月',
-);
-assert.doesNotMatch(home.slice(pinnedSectionAt, regularNovemberAt), /a-month-sub|a-entry-pin/, '同月置顶只提示一次');
+const pinnedSection = home.slice(pinnedSectionAt, regularNovemberAt);
+assert.match(pinnedSection, /a-feed-wide">2026 年 11 月</, '宽屏置顶分组标题旁应显示年月');
+assert.match(pinnedSection, /a-month-sub a-feed-mobile"/, '手机置顶分组应单列月份');
+assert.match(pinnedSection, /a-entry-pin a-feed-mobile"/, '手机置顶条目应带置顶标记');
 assert.ok(pinnedSectionAt < regularNovemberAt, '置顶分组应排在月份分组之前');
 const page2 = read('page/2/index.html');
 assert.ok(
@@ -194,7 +192,7 @@ assert.ok(
   '其余月份应严格按时间倒序',
 );
 assert.equal((home.match(/a-entry--pinned/g) ?? []).length, 1, '只有置顶的那一条日记带置顶标记');
-assert.match(home.slice(pinnedSectionAt, regularNovemberAt), /href="\/daily\/2026-11-13-pin"/, '置顶日记应排在月份分组之前');
+assert.match(pinnedSection, /href="\/daily\/2026-11-13-pin"/, '置顶日记应排在月份分组之前');
 assert.doesNotMatch(home.slice(regularNovemberAt), /daily\/2026-11-13-pin/, '月份分组里不应再出现置顶日记');
 assert.doesNotMatch(home, /<p>import /, '首页 MDX 日记不应泄漏 import');
 assert.doesNotMatch(home, /noreferrer/, '外链不应再带 noreferrer');

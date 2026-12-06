@@ -2,7 +2,6 @@
 import FeedHead from '../components/content/FeedHead.astro';
 import HomeFeed from '../components/views/HomeFeed.astro';
 import { siteConfig } from '../config/site';
-import { t, tCount } from '../i18n/current';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { entriesForSurface } from '../lib/content/entries';
 import { slicePage } from '../lib/pagination';
@@ -11,10 +10,6 @@ import type { DailyEntry } from '../types/content';
 const all = (await entriesForSurface('home', 'daily')) as DailyEntry[];
 const slice = slicePage(all, 1, siteConfig.pagination.daily);
 if (!slice) throw new Error('首页分页状态异常');
-
-const meta = all.length
-  ? [t('home.metaTotal', { entries: tCount('entries', all.length) }), t('home.metaSorted')].join(' · ')
-  : t('home.emptyTitle', { diary: siteConfig.labels.diary });
 ---
 
 <BaseLayout
@@ -29,7 +24,8 @@ const meta = all.length
       <FeedHead
         title={siteConfig.home.title}
         subtitle={siteConfig.home.subtitle || siteConfig.subtitle || siteConfig.description}
-        meta={meta}
+        total={all.length}
+        pinned={all.filter((entry) => entry.data.pin).length}
       />
       <HomeFeed
         entries={slice.items}

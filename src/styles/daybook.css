@@ -592,6 +592,11 @@ ul, ol { padding: 0; }
   margin-inline: auto;
 }
 
+.a-entry-pin-label { display: inline-flex; align-items: center; gap: 5px; }
+@media (width > 767px) {
+  .a-view .a-feed-mobile { display: none; }
+}
+
 .a-month-group { position: relative; }
 .a-month-group.is-filtered { display: none; }
 .a-entry.is-filtered { display: none; }
@@ -3317,31 +3322,30 @@ a.a-drawer-link[aria-current]::after {
   .a-friends-note { margin-top: 24px; }
 
   /* 日记时间流 */
+  .a-view .a-feed-wide { display: none; }
   html[data-view="home"] .a-wrap { padding-inline: 20px; }
   .a-month { margin-top: 28px; padding-top: 11px; }
   .a-month:first-child { margin-top: 14px; }
   .a-month-label { text-align: left; }
   .a-day-group {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 7px;
+    grid-template-columns: 43px minmax(0, 1fr);
+    column-gap: 14px;
     padding: 19px 0 22px;
   }
   .a-day-group + .a-day-group { padding-top: 19px; }
-  .a-day-head { display: flex; align-items: baseline; gap: 10px; }
-  .a-day-time { margin: 0; font-size: 12px; }
   .a-day-date {
-    flex-direction: row;
-    align-items: baseline;
-    gap: 8px;
-    padding-top: 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    padding-top: 1px;
   }
-  .a-day-num { font-size: 23px; line-height: 1.15; }
-  .a-day-wd { margin-top: 0; font-size: 12px; letter-spacing: 0; }
+  .a-day-num { font-size: 25px; line-height: 1.15; }
+  .a-day-wd { margin-top: 3px; font-size: 10px; font-weight: inherit; letter-spacing: 0; }
   .a-entry + .a-entry { margin-top: 15px; padding-top: 14px; }
-  .a-entry-time { margin-bottom: 5px; font-size: 12px; letter-spacing: .06em; }
+  .a-entry-time { margin-bottom: 5px; font-size: 10px; letter-spacing: .06em; }
   .a-entry-title { margin-bottom: 4px; font-size: 16px; line-height: 1.55; }
-  .a-entry-text { margin-top: 0; font-size: 16px; line-height: 1.85; }
+  .a-entry-text { font-size: 15px; line-height: 1.9; }
   .a-entry-figure { max-width: 100%; }
   .a-entry-foot { gap: 7px; margin-top: 8px; font-size: 11px; }
   .a-entry-more, .a-fold-toggle { min-height: 44px; font-size: 12px; }

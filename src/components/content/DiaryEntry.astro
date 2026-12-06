@@ -12,9 +12,10 @@ interface Props {
   entry: DailyEntry;
   rendered: RenderedEntry;
   time?: string;
+  timeInRail: boolean;
 }
 
-const { entry, rendered, time } = Astro.props;
+const { entry, rendered, time, timeInRail } = Astro.props;
 const plain =
   rendered.format === 'md'
     ? rendered.html
@@ -30,8 +31,13 @@ const showTitle = siteConfig.home.showTitles && !entry.data.hideHomeTitle && ent
 
 <article class:list={['a-entry', { 'a-entry--pinned': entry.data.pin, 'a-entry--locked': locked }]} data-entry>
   {
-    (locked || draft) && (
-      <p class="a-entry-pin">
+    (locked || draft || entry.data.pin) && (
+      <p class:list={['a-entry-pin', { 'a-feed-mobile': !locked && !draft }]}>
+        {entry.data.pin && !locked && (
+          <span class="a-entry-pin-label a-feed-mobile">
+            <Icon name="i-pin" className="a-ico" />{t('content.pinnedDaily', { diary: siteConfig.labels.diary })}
+          </span>
+        )}
         {locked && <><Icon name="i-lock" className="a-ico" />{t('content.lockedDaily', { diary: siteConfig.labels.diary })}</>}
         {draft && <span class="a-draft">{t('common.draft')}</span>}
       </p>
@@ -39,7 +45,7 @@ const showTitle = siteConfig.home.showTitles && !entry.data.hideHomeTitle && ent
   }
   {
     time && (
-      <p class="a-entry-time">
+      <p class:list={['a-entry-time', { 'a-feed-mobile': timeInRail }]}>
         <time datetime={entry.data.date.toISOString()}>{time}</time>
       </p>
     )

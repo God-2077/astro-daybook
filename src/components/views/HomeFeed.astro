@@ -121,15 +121,14 @@ const sections: FeedSection[] = pinnedCount
         <div class="a-month">
           <h2 class="a-month-label">{section.label}</h2>
           <div class="a-month-count">
-            {section.month}
-            {section.month && section.count > 1 && ' · '}
-            {(!section.month || section.count > 1) && tCount('entries', section.count)}
+            {section.month && <span class="a-feed-wide">{section.month}{section.count > 1 && ' · '}</span>}
+            <span class:list={[{ 'a-feed-mobile': section.month && section.count === 1 }]}>{tCount('entries', section.count)}</span>
           </div>
         </div>
         {section.days.map((day) => (
           <>
-            {day.monthHeading && !section.month && (
-              <div class="a-month a-month-sub">
+            {day.monthHeading && (
+              <div class:list={['a-month', 'a-month-sub', { 'a-feed-mobile': section.month }]}>
                 <h2 class="a-month-label">{day.monthHeading}</h2>
               </div>
             )}
@@ -140,12 +139,12 @@ const sections: FeedSection[] = pinnedCount
                   <span class="a-day-wd">{day.weekday}</span>
                 </time>
                 {day.items.length === 1 && day.items[0].time && (
-                  <time class="a-day-time" datetime={day.items[0].entry.data.date.toISOString()}>{day.items[0].time}</time>
+                  <time class="a-day-time a-feed-wide" datetime={day.items[0].entry.data.date.toISOString()}>{day.items[0].time}</time>
                 )}
               </h3>
               <div class="a-day-entries">
                 {day.items.map((item) => (
-                  <DiaryEntry entry={item.entry} rendered={item.rendered} time={day.items.length > 1 ? item.time : undefined} />
+                  <DiaryEntry entry={item.entry} rendered={item.rendered} time={item.time} timeInRail={day.items.length === 1} />
                 ))}
               </div>
             </section>

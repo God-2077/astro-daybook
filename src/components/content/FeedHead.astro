@@ -1,11 +1,15 @@
 ---
+import { siteConfig } from '../../config/site';
+import { t, tCount } from '../../i18n/current';
+
 interface Props {
   title: string;
   subtitle: string;
-  meta: string;
+  total: number;
+  pinned: number;
 }
 
-const { title, subtitle, meta } = Astro.props;
+const { title, subtitle, total, pinned } = Astro.props;
 ---
 
 <div class="a-feedhead">
@@ -28,7 +32,15 @@ const { title, subtitle, meta } = Astro.props;
       </svg>
     </h1>
     <p class="a-feedhead-sub">{subtitle}</p>
-    <p class="a-feedhead-meta">{meta}</p>
+    <p class="a-feedhead-meta">
+      {total ? (
+        <>
+          {t('home.metaTotal', { entries: tCount('entries', total) })}
+          {pinned > 0 && <span class="a-feed-mobile"> · {t('home.metaPinned', { pinned: tCount('pinned', pinned) })}</span>}
+          {' · '}{t('home.metaSorted')}
+        </>
+      ) : t('home.emptyTitle', { diary: siteConfig.labels.diary })}
+    </p>
   </div>
   <div class="a-feedhead-art" aria-hidden="true">
     <svg viewBox="0 0 240 156" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" focusable="false">
