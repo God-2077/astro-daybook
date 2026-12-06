@@ -55,6 +55,7 @@ const messages = {
 
   'theme.toggleLight': '切换到浅色模式',
   'theme.toggleDark': '切换到深色模式',
+  'theme.toggleAuto': '切换到自动模式',
   'theme.group': '主题切换',
   'theme.label': '主题',
   'theme.light': '浅色',
