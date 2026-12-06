@@ -5,6 +5,8 @@ import type { AnyEntry } from '../../types/content';
 import { formatDisplayDate } from './date';
 import { getDescription } from './description';
 
+const MIN_EXCERPT_LETTERS_OR_DIGITS = 6;
+const MAX_EXCERPT_LENGTH = 48;
 const sentences = new Intl.Segmenter(localeMeta.htmlLang, { granularity: 'sentence' });
 
 interface DailyTitleFallbackValues extends Record<string, string> {
@@ -25,6 +27,24 @@ export function renderDailyTitleFallback(template: string, values: DailyTitleFal
   );
 }
 
+function archiveExcerpt(entry: AnyEntry): string {
+  const description = getDescription(entry, siteConfig.labels.diary);
+  let excerpt = '';
+  let lettersOrDigits = 0;
+  for (const { segment } of sentences.segment(description)) {
+    excerpt += segment;
+    lettersOrDigits += segment.match(/[\p{L}\p{N}]/gu)?.length ?? 0;
+    if (lettersOrDigits >= MIN_EXCERPT_LETTERS_OR_DIGITS) break;
+  }
+
+  excerpt = excerpt.trim();
+  if (lettersOrDigits < MIN_EXCERPT_LETTERS_OR_DIGITS) {
+    excerpt += ` · ${formatDisplayDate(entry.data.date, siteConfig.timezone)}`;
+  }
+  const chars = Array.from(excerpt);
+  return chars.length > MAX_EXCERPT_LENGTH ? `${chars.slice(0, MAX_EXCERPT_LENGTH).join('').trimEnd()}…` : excerpt;
+}
+
 /**
  * 内容标题回退：日记允许不写标题，按 `siteConfig.dailyTitleFallback[position]`
  * 选择日期、slug、内置「未命名」文案或自定义模板。
@@ -37,12 +57,7 @@ export function getEntryTitle(entry: AnyEntry, position: DailyTitleFallbackPosit
 
   const fallback = siteConfig.dailyTitleFallback[position];
   if (fallback === 'date') return formatDisplayDate(entry.data.date, siteConfig.timezone);
-  if (fallback === 'excerpt') {
-    const description = getDescription(entry, siteConfig.labels.diary);
-    const sentence = sentences.segment(description).containing(0)?.segment.trim() || description;
-    const chars = Array.from(sentence);
-    return chars.length > 48 ? `${chars.slice(0, 48).join('').trimEnd()}…` : sentence;
-  }
+  if (fallback === 'excerpt') return archiveExcerpt(entry);
   if (fallback === 'slug') return entry.slug;
   if (fallback === 'untitled') return t('common.untitled');
 
