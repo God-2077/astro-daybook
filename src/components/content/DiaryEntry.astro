@@ -13,9 +13,10 @@ interface Props {
   rendered: RenderedEntry;
   time?: string;
   timeInRail: boolean;
+  titleLevel: 'h4' | 'h5';
 }
 
-const { entry, rendered, time, timeInRail } = Astro.props;
+const { entry, rendered, time, timeInRail, titleLevel: Title } = Astro.props;
 const plain =
   rendered.format === 'md'
     ? rendered.html
@@ -26,19 +27,20 @@ const plain =
 const locked = Boolean(entry.data.password);
 const foldable = !locked && plain.length > 300;
 const draft = entry.data.draft && import.meta.env.DEV;
+const status = locked ? 'lockedDaily' : entry.data.pin ? 'pinnedDaily' : undefined;
 const showTitle = siteConfig.home.showTitles && !entry.data.hideHomeTitle && entry.data.title.trim().length > 0;
 ---
 
 <article class:list={['a-entry', { 'a-entry--pinned': entry.data.pin, 'a-entry--locked': locked }]} data-entry>
   {
-    (locked || draft || entry.data.pin) && (
-      <p class:list={['a-entry-pin', { 'a-feed-mobile': !locked && !draft }]}>
-        {entry.data.pin && !locked && (
-          <span class="a-entry-pin-label a-feed-mobile">
-            <Icon name="i-pin" className="a-ico" />{t('content.pinnedDaily', { diary: siteConfig.labels.diary })}
-          </span>
+    (status || draft) && (
+      <p class="a-entry-pin">
+        {status && (
+          <>
+            <Icon name={locked ? 'i-lock' : 'i-pin'} className="a-ico" />
+            {t(`content.${status}`, { diary: siteConfig.labels.diary })}
+          </>
         )}
-        {locked && <><Icon name="i-lock" className="a-ico" />{t('content.lockedDaily', { diary: siteConfig.labels.diary })}</>}
         {draft && <span class="a-draft">{t('common.draft')}</span>}
       </p>
     )
@@ -52,9 +54,9 @@ const showTitle = siteConfig.home.showTitles && !entry.data.hideHomeTitle && ent
   }
   {
     showTitle && (
-      <h4 class="a-entry-title">
+      <Title class="a-entry-title">
         <a href={entry.url}>{entry.data.title}</a>
-      </h4>
+      </Title>
     )
   }
   <div
@@ -74,7 +76,7 @@ const showTitle = siteConfig.home.showTitles && !entry.data.hideHomeTitle && ent
       )
     }
     <a class="a-entry-more" href={entry.url}>
-      {locked ? t('content.unlock') : t('content.view', { diary: siteConfig.labels.diary })} <span class="a-entry-arrow" aria-hidden="true">→</span>
+      {locked ? t('content.unlock') : t('content.view', { diary: siteConfig.labels.diary })} <span class="a-entry-arrow" aria-hidden="true">{entry.data.pin ? '↗' : '→'}</span>
     </a>
     {
       foldable && (

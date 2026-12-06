@@ -182,9 +182,27 @@ const regularNovemberAt = home.indexOf(
 assert.ok(pinnedSectionAt > -1, '置顶日记应单独成组');
 assert.match(home, /a-month-label">置顶</, '置顶节标题应为「置顶」');
 const pinnedSection = home.slice(pinnedSectionAt, regularNovemberAt);
-assert.match(pinnedSection, /a-feed-wide">2026 年 11 月</, '宽屏置顶分组标题旁应显示年月');
-assert.match(pinnedSection, /a-month-sub a-feed-mobile"/, '手机置顶分组应单列月份');
-assert.match(pinnedSection, /a-entry-pin a-feed-mobile"/, '手机置顶条目应带置顶标记');
+assert.match(
+  pinnedSection,
+  /<div class="a-month"><h2 class="a-month-label">置顶<\/h2><div class="a-month-count">1 篇<\/div><\/div>/,
+  '置顶标题行应显示篇数，包括只有一篇时',
+);
+assert.match(
+  pinnedSection,
+  /<div class="a-month a-month-sub"><h3 class="a-month-label">2026 · 十一月<\/h3>/,
+  '置顶年月应独占左侧标题行',
+);
+assert.match(
+  pinnedSection,
+  /<h4 class="a-day-head"><time class="a-day-date" datetime="2026-11-13">/,
+  '置顶日期应位于年月标题下',
+);
+assert.match(
+  pinnedSection,
+  /<p class="a-entry-pin">.*href="#i-pin".*置顶日记<\/p>\s*<p class="a-entry-time"><time[^>]*>22:21<\/time><\/p>/s,
+  '置顶日记应在正文栏依次显示图钉标记和时间',
+);
+assert.doesNotMatch(pinnedSection, /class="a-day-time /, '置顶日记的时间只显示在正文栏');
 assert.ok(pinnedSectionAt < regularNovemberAt, '置顶分组应排在月份分组之前');
 const page2 = read('page/2/index.html');
 assert.ok(

@@ -592,7 +592,6 @@ ul, ol { padding: 0; }
   margin-inline: auto;
 }
 
-.a-entry-pin-label { display: inline-flex; align-items: center; gap: 5px; }
 @media (width > 767px) {
   .a-view .a-feed-mobile { display: none; }
 }
@@ -631,7 +630,7 @@ ul, ol { padding: 0; }
   font-variant-numeric: tabular-nums;
 }
 
-/* 置顶区内的月份小标题：只作层级提示，不再另起一条分隔线 */
+/* 置顶区内的月份小标题只提示层级，不另加分隔线。 */
 .a-month-sub {
   margin-top: 22px;
   padding-top: 0;
@@ -680,6 +679,7 @@ ul, ol { padding: 0; }
   letter-spacing: .18em;
   color: hsl(var(--muted-foreground));
 }
+.a-month-group--pinned .a-day-wd { font-weight: inherit; }
 .a-day-entries { min-width: 0; }
 
 .a-entry { display: block; }
@@ -763,6 +763,9 @@ ul, ol { padding: 0; }
   color: hsl(var(--rose));
   text-decoration: none;
   text-underline-offset: .22em;
+}
+.a-entry--pinned .a-entry-more:not(:hover, :focus-visible) {
+  color: hsl(var(--muted-foreground));
 }
 .a-entry-more:hover,
 .a-entry-more:focus-visible {
