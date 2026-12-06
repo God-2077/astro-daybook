@@ -2,19 +2,23 @@
 import { siteConfig } from '../../config/site';
 import { t } from '../../i18n/current';
 import { getSearchMessages } from '../../i18n/react';
-import { isNavLinkActive } from '../../lib/nav';
+import { navCurrent } from '../../lib/nav';
 import { isExternalUrl } from '../../lib/site';
 import Icon from '../common/Icon.astro';
 import SearchPanel from '../search/SearchPanel';
 
-const path = Astro.url.pathname || '/';
+interface Props {
+  section?: string;
+}
+const { section } = Astro.props;
+const path = Astro.url.pathname;
 
-function isActive(link: string): boolean {
-  return isNavLinkActive(link, path);
+function current(link: string) {
+  return navCurrent(link, path, section);
 }
 
 function isGroupActive(items: { link: string }[]): boolean {
-  return items.some((item) => isActive(item.link));
+  return items.some((item) => current(item.link));
 }
 
 const rssEnabled = siteConfig.rss.enabled && siteConfig.rss.default.enabled;
@@ -72,7 +76,7 @@ const searchMessages = getSearchMessages(siteConfig.lang, siteConfig.labels.diar
                       href={link.link}
                       target={isExternalUrl(link.link) ? '_blank' : undefined}
                       rel={isExternalUrl(link.link) ? 'noopener' : undefined}
-                      aria-current={isActive(link.link) ? 'page' : undefined}
+                      aria-current={current(link.link)}
                     >
                       {link.title}
                     </a>
@@ -85,7 +89,7 @@ const searchMessages = getSearchMessages(siteConfig.lang, siteConfig.labels.diar
                 href={item.link}
                 target={isExternalUrl(item.link) ? '_blank' : undefined}
                 rel={isExternalUrl(item.link) ? 'noopener' : undefined}
-                aria-current={isActive(item.link) ? 'page' : undefined}
+                aria-current={current(item.link)}
               >
                 {item.title}
               </a>

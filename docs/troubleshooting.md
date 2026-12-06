@@ -78,12 +78,12 @@
 
 ### 列表顺序或标题不对
 
-**现象**：首页或归档顺序与预期不同；无标题日记显示日期或 slug；首页不显示日记标题。
+**现象**：首页或归档顺序与预期不同；无标题日记显示日期、摘要或 slug；首页不显示日记标题。
 
 **原因**
 
 - 排序是 `pin` 降序 → `date` 降序 → `slug` 升序，`updated` 不参与排序。
-- 无标题日记按 `dailyTitleFallback` 取回退标题：详情与 RSS 默认用日期，归档默认用 slug。
+- 无标题日记按 `dailyTitleFallback` 取回退标题：详情与 RSS 默认用日期，归档默认用公开摘要首句。
 - 首页是否显示标题由 `home.showTitles` 与单篇 frontmatter `hideHomeTitle` 控制，不影响详情页与归档。
 - `hideFrom` 只影响聚合页与索引（`home`、`rss`、`archive`、`search`、`tag`、`category`、`sitemap`），不会删除详情页。
 

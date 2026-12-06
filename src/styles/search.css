@@ -672,7 +672,8 @@ body.a-search-open .a-bottomnav {
     letter-spacing: 0.06em;
   }
 
-  .a-search-close-key {
+  .a-search-close-key,
+  .a-search-state--idle .a-search-state-hint {
     display: none;
   }
 

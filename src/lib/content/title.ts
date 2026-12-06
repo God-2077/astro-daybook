@@ -1,8 +1,11 @@
 import { siteConfig } from '../../config/site';
-import { t } from '../../i18n/current';
+import { localeMeta, t } from '../../i18n/current';
 import type { DailyTitleFallbackPosition } from '../../types/config';
 import type { AnyEntry } from '../../types/content';
 import { formatDisplayDate } from './date';
+import { getDescription } from './description';
+
+const sentences = new Intl.Segmenter(localeMeta.htmlLang, { granularity: 'sentence' });
 
 interface DailyTitleFallbackValues extends Record<string, string> {
   date: string;
@@ -34,6 +37,12 @@ export function getEntryTitle(entry: AnyEntry, position: DailyTitleFallbackPosit
 
   const fallback = siteConfig.dailyTitleFallback[position];
   if (fallback === 'date') return formatDisplayDate(entry.data.date, siteConfig.timezone);
+  if (fallback === 'excerpt') {
+    const description = getDescription(entry, siteConfig.labels.diary);
+    const sentence = sentences.segment(description).containing(0)?.segment.trim() || description;
+    const chars = Array.from(sentence);
+    return chars.length > 48 ? `${chars.slice(0, 48).join('').trimEnd()}…` : sentence;
+  }
   if (fallback === 'slug') return entry.slug;
   if (fallback === 'untitled') return t('common.untitled');
 

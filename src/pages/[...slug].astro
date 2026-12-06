@@ -104,6 +104,7 @@ const articleLd = isLocked
   modified={modified}
   keywords={keywords}
   jsonLd={[breadcrumb, ...(articleLd ? [articleLd] : [])]}
+  navSection={listingHref}
   view={isLocked ? 'detail-locked' : 'detail'}
 >
   <section class="a-view" data-view="detail" aria-labelledby="a-article-title">

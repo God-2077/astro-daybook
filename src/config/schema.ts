@@ -76,8 +76,8 @@ const dailyTitleFallbackValueSchema = z.union([
 const dailyTitleFallbackSchema = z.strictObject({
   /** 详情页回退；默认 date。 */
   detail: dailyTitleFallbackValueSchema.optional(),
-  /** 归档列表回退；默认 slug。 */
-  archive: dailyTitleFallbackValueSchema.optional(),
+  /** 归档列表还可用公开摘要。 */
+  archive: z.union([z.literal('excerpt'), dailyTitleFallbackValueSchema]).optional(),
   /** RSS 回退；默认 date。 */
   feed: dailyTitleFallbackValueSchema.optional(),
 });

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { isNavLinkActive, navLabelFor } from '../../src/lib/nav';
+import { isNavLinkActive, navCurrent, navLabelFor } from '../../src/lib/nav';
 import type { NavItem } from '../../src/types/config';
 
 const nav: NavItem[] = [
@@ -37,6 +37,15 @@ test('navLabelFor prefers a top-level link over a group with the same href', () 
 test('navLabelFor returns undefined for an unknown href', () => {
   assert.equal(navLabelFor(nav, '/missing'), undefined);
   assert.equal(navLabelFor([], '/'), undefined);
+});
+
+test('navCurrent separates the current page from the section that owns an entry', () => {
+  assert.equal(navCurrent('/', '/', '/'), 'page');
+  assert.equal(navCurrent('/', '/page/2', '/'), 'location');
+  assert.equal(navCurrent('/', '/notes/evening', '/'), 'location');
+  assert.equal(navCurrent('/posts', '/notes/evening', '/'), undefined);
+  assert.equal(navCurrent('/posts', '/essays/custom', '/posts'), 'location');
+  assert.equal(navCurrent('/friends', '/friends/'), 'page');
 });
 
 test('isNavLinkActive matches sections, post details and trailing slashes', () => {

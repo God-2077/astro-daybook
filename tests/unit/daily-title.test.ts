@@ -14,6 +14,8 @@ function makeEntry(collection: 'daily' | 'post', title: string): AnyEntry {
     collection,
     slug: '2026/10/21-night',
     url: '/daily/2026/10/21-night',
+    body: '窗外有桂花香。明天再出去走走。',
+    format: 'md',
     data: { title, date },
   } as unknown as AnyEntry;
 }
@@ -33,11 +35,19 @@ test('untitled diary uses its configured fallback by position', () => {
   const displayDate = formatDisplayDate(date, siteConfig.timezone);
 
   assert.equal(siteConfig.dailyTitleFallback.detail, 'date');
-  assert.equal(siteConfig.dailyTitleFallback.archive, 'slug');
+  assert.equal(siteConfig.dailyTitleFallback.archive, 'excerpt');
   assert.equal(siteConfig.dailyTitleFallback.feed, 'date');
   assert.equal(getEntryTitle(entry, 'detail'), displayDate);
-  assert.equal(getEntryTitle(entry, 'archive'), '2026/10/21-night');
+  assert.equal(getEntryTitle(entry, 'archive'), '窗外有桂花香。');
   assert.equal(getEntryTitle(entry, 'feed'), displayDate);
+});
+
+test('locked archive previews only use the public description or lock label', () => {
+  const entry = makeEntry('daily', '');
+  entry.data.password = 'test';
+  assert.equal(getEntryTitle(entry, 'archive'), t('description.lockedDaily', { diary: siteConfig.labels.diary }));
+  entry.data.description = '一封信。';
+  assert.equal(getEntryTitle(entry, 'archive'), '一封信。');
 });
 
 test('titled entries keep their title and untitled posts keep the untitled label', () => {

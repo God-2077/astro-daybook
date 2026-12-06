@@ -1,15 +1,19 @@
 ---
 import { siteConfig } from '../../config/site';
 import { t } from '../../i18n/current';
-import { isNavLinkActive } from '../../lib/nav';
+import { navCurrent } from '../../lib/nav';
 import { isExternalUrl } from '../../lib/site';
 import Icon from '../common/Icon.astro';
 
 const rssEnabled = siteConfig.rss.enabled && siteConfig.rss.default.enabled;
-const path = Astro.url.pathname || '/';
+interface Props {
+  section?: string;
+}
+const { section } = Astro.props;
+const path = Astro.url.pathname;
 
-function isActive(link: string): boolean {
-  return isNavLinkActive(link, path);
+function current(link: string) {
+  return navCurrent(link, path, section);
 }
 ---
 
@@ -27,8 +31,9 @@ function isActive(link: string): boolean {
         <Fragment>
           <button
             type="button"
-            class="a-drawer-link a-drawer-toggle ttt"
+            class="a-drawer-link a-drawer-toggle"
             data-drawer-group
+            aria-current={item.items.some((link) => current(link.link)) ? 'true' : undefined}
             aria-expanded="false"
             aria-controls={`a-drawer-group-${index}`}
           >
@@ -41,7 +46,7 @@ function isActive(link: string): boolean {
                 href={link.link}
                 target={isExternalUrl(link.link) ? '_blank' : undefined}
                 rel={isExternalUrl(link.link) ? 'noopener' : undefined}
-                aria-current={isActive(link.link) ? 'page' : undefined}
+                aria-current={current(link.link)}
               >
                 {link.title}
               </a>
@@ -54,7 +59,7 @@ function isActive(link: string): boolean {
           href={item.link}
           target={isExternalUrl(item.link) ? '_blank' : undefined}
           rel={isExternalUrl(item.link) ? 'noopener' : undefined}
-          aria-current={isActive(item.link) ? 'page' : undefined}
+          aria-current={current(item.link)}
         >
           {item.title}
         </a>

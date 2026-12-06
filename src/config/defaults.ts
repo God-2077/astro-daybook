@@ -202,10 +202,10 @@ export const DAILY_TITLE_FALLBACK_POSITIONS = [
   'feed',
 ] as const satisfies readonly DailyTitleFallbackPosition[];
 
-/** 无标题日记的默认回退：详情与 RSS 用日期，归档用 slug。 */
+/** 无标题日记的默认回退：详情与 RSS 用日期，归档用公开摘要。 */
 export const DEFAULT_DAILY_TITLE_FALLBACK: DailyTitleFallbackConfig = {
   detail: 'date',
-  archive: 'slug',
+  archive: 'excerpt',
   feed: 'date',
 };
 

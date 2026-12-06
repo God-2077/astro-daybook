@@ -1,7 +1,7 @@
 ---
 import { siteConfig } from '../../config/site';
 import { t, tCount } from '../../i18n/current';
-import { monthLabel, weekdayLabel, zonedParts } from '../../lib/content/date';
+import { monthLabel, monthTitle, weekdayLabel, zonedParts } from '../../lib/content/date';
 import type { RenderedEntry } from '../../lib/content/render';
 import { renderEntry } from '../../lib/content/render';
 import type { DailyEntry } from '../../types/content';
@@ -19,6 +19,7 @@ interface Props {
 interface FeedItem {
   entry: DailyEntry;
   rendered: RenderedEntry;
+  time?: string;
 }
 
 interface DayGroup {
@@ -36,18 +37,19 @@ interface FeedSection {
   label: string;
   count: number;
   days: DayGroup[];
+  month?: string;
 }
 
 const { entries, page, totalPages, totalItems } = Astro.props;
 
-const rendered = await Promise.all(
-  entries.map(async (entry) => ({
-    entry,
-    rendered: await renderEntry(entry),
-  })),
-);
-
 const pad = (value: number) => String(value).padStart(2, '0');
+const rendered = await Promise.all(
+  entries.map(async (entry) => {
+    const parts = zonedParts(entry.data.date, siteConfig.timezone);
+    const time = parts.hour || parts.minute ? `${pad(parts.hour)}:${pad(parts.minute)}` : undefined;
+    return { entry, rendered: await renderEntry(entry), parts, time };
+  }),
+);
 
 /** 把条目归入所属那一天；同一天的条目落在同一个日期分组里。 */
 const dayOf = (days: DayGroup[], item: FeedItem, parts: ReturnType<typeof zonedParts>): DayGroup => {
@@ -72,7 +74,7 @@ const pinnedDays: DayGroup[] = [];
 let pinnedMonth = '';
 const months: FeedSection[] = [];
 for (const item of rendered) {
-  const parts = zonedParts(item.entry.data.date, siteConfig.timezone);
+  const { parts } = item;
   const label = monthLabel(item.entry.data.date, siteConfig.timezone);
 
   if (item.entry.data.pin) {
@@ -101,8 +103,12 @@ for (const item of rendered) {
 }
 
 const pinnedCount = pinnedDays.reduce((total, day) => total + day.items.length, 0);
+const singlePinnedMonth =
+  pinnedDays.filter((day) => day.monthHeading).length === 1
+    ? monthTitle(pinnedDays[0].items[0].entry.data.date, siteConfig.timezone)
+    : undefined;
 const sections: FeedSection[] = pinnedCount
-  ? [{ key: 'pinned', label: t('home.pinnedGroup'), count: pinnedCount, days: pinnedDays }, ...months]
+  ? [{ key: 'pinned', label: t('home.pinnedGroup'), count: pinnedCount, days: pinnedDays, month: singlePinnedMonth }, ...months]
   : months;
 ---
 
@@ -114,11 +120,15 @@ const sections: FeedSection[] = pinnedCount
       >
         <div class="a-month">
           <h2 class="a-month-label">{section.label}</h2>
-          <div class="a-month-count">{tCount('entries', section.count)}</div>
+          <div class="a-month-count">
+            {section.month}
+            {section.month && section.count > 1 && ' · '}
+            {(!section.month || section.count > 1) && tCount('entries', section.count)}
+          </div>
         </div>
         {section.days.map((day) => (
           <>
-            {day.monthHeading && (
+            {day.monthHeading && !section.month && (
               <div class="a-month a-month-sub">
                 <h2 class="a-month-label">{day.monthHeading}</h2>
               </div>
@@ -129,10 +139,13 @@ const sections: FeedSection[] = pinnedCount
                   <span class="a-day-num">{day.day}</span>
                   <span class="a-day-wd">{day.weekday}</span>
                 </time>
+                {day.items.length === 1 && day.items[0].time && (
+                  <time class="a-day-time" datetime={day.items[0].entry.data.date.toISOString()}>{day.items[0].time}</time>
+                )}
               </h3>
               <div class="a-day-entries">
                 {day.items.map((item) => (
-                  <DiaryEntry entry={item.entry} rendered={item.rendered} />
+                  <DiaryEntry entry={item.entry} rendered={item.rendered} time={day.items.length > 1 ? item.time : undefined} />
                 ))}
               </div>
             </section>

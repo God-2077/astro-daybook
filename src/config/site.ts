@@ -214,7 +214,7 @@ export const siteConfig = defineSiteConfig({
    * 无标题日记的回退标题（可选）。
    *
    * - `detail`：详情页标题（隐藏 H1 的文本、浏览器标题、面包屑、结构化数据与 Pagefind），默认 `'date'`。
-   * - `archive`：归档列表标题，默认 `'slug'`。
+   * - `archive`：归档列表标题，默认 `'excerpt'`，取公开摘要首句。
    * - `feed`：RSS 条目标题，默认 `'date'`。
    * - 每项可为 `'date'`、`'slug'`、`'untitled'`（当前语言的内置「未命名」文案），
    *   或 `{ template: '...' }`；可用占位符为 `{date}`、`{slug}`、`{diary}`、`{untitled}`。
@@ -222,7 +222,7 @@ export const siteConfig = defineSiteConfig({
    */
   // dailyTitleFallback: {
   //   detail: 'date',
-  //   archive: 'slug',
+  //   archive: 'excerpt',
   //   feed: 'date',
   // },
 

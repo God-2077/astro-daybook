@@ -22,15 +22,8 @@ const all = (await entriesForSurface('home', 'daily')) as DailyEntry[];
 const slice = slicePage(all, requested, siteConfig.pagination.daily);
 if (!slice) return Astro.redirect('/404');
 
-const pinned = all.filter((entry) => entry.data.pin).length;
 const meta = all.length
-  ? [
-      t('home.metaTotal', { entries: tCount('entries', all.length) }),
-      pinned ? t('home.metaPinned', { pinned: tCount('pinned', pinned) }) : '',
-      t('home.metaSorted'),
-    ]
-      .filter(Boolean)
-      .join(' · ')
+  ? [t('home.metaTotal', { entries: tCount('entries', all.length) }), t('home.metaSorted')].join(' · ')
   : t('home.emptyTitle', { diary: siteConfig.labels.diary });
 ---
 

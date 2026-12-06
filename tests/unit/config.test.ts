@@ -94,7 +94,7 @@ test('invalid bottom nav and archive config fail at config load', () => {
 
 test('daily title fallback resolves its defaults and accepts strategies or templates', () => {
   const config = defineSiteConfig(base);
-  assert.deepEqual(config.dailyTitleFallback, { detail: 'date', archive: 'slug', feed: 'date' });
+  assert.deepEqual(config.dailyTitleFallback, { detail: 'date', archive: 'excerpt', feed: 'date' });
 
   const custom = defineSiteConfig({
     ...base,
@@ -121,7 +121,7 @@ test('invalid daily title fallback fails at config load', () => {
     /dailyTitleFallback\.archive\.template|Too small|at least 1/,
   );
   assert.throws(
-    () => defineSiteConfig({ ...base, dailyTitleFallback: { feed: 'posts' } as never }),
+    () => defineSiteConfig({ ...base, dailyTitleFallback: { feed: 'excerpt' } as never }),
     /dailyTitleFallback|feed|Invalid/,
   );
 });

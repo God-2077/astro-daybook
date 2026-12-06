@@ -64,7 +64,11 @@ export interface DailyTitleFallbackTemplate {
 export type DailyTitleFallbackValue = DailyTitleFallbackStrategy | DailyTitleFallbackTemplate;
 
 /** 解析后的无标题日记回退配置。 */
-export type DailyTitleFallbackConfig = Record<DailyTitleFallbackPosition, DailyTitleFallbackValue>;
+export interface DailyTitleFallbackConfig {
+  detail: DailyTitleFallbackValue;
+  archive: DailyTitleFallbackValue | 'excerpt';
+  feed: DailyTitleFallbackValue;
+}
 
 /** 用户可写的无标题日记回退配置。 */
 export type DailyTitleFallbackConfigInput = Partial<DailyTitleFallbackConfig>;

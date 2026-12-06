@@ -123,7 +123,7 @@ archive: {
 // src/config/site.ts
 dailyTitleFallback: {
   detail: 'date',
-  archive: 'slug',
+  archive: 'excerpt',
   feed: 'date',
 },
 ```
@@ -131,7 +131,7 @@ dailyTitleFallback: {
 - 位置：`detail`（详情页）、`archive`（归档列表）、`feed`（RSS）。
 - 值：`'date'`、`'slug'`、`'untitled'`（当前语言「未命名」），或 `{ template: '...' }`。
 - 模板占位符：`{date}`、`{slug}`、`{diary}`（`labels.diary`）、`{untitled}`；未知占位符会以 `dailyTitleFallback.<位置>.template` 报错，空模板会被 schema 拒绝。
-- 默认：`detail` 与 `feed` 用日期，`archive` 用 slug；详情页无标题 H1 仍视觉隐藏。
+- 默认：`detail` 与 `feed` 用日期，`archive` 用 `'excerpt'`，取公开摘要首句（最长 48 个字符，超出加省略号）；详情页无标题 H1 仍视觉隐藏。
 
 ## 内容称呼怎么写
 

@@ -1,7 +1,6 @@
 ---
 import { siteConfig } from '../../config/site';
 import { t } from '../../i18n/current';
-import { formatContentDate, zonedParts } from '../../lib/content/date';
 import { getDescription, stripMarkdown } from '../../lib/content/description';
 import { stripMdx } from '../../lib/content/format';
 import type { RenderedEntry } from '../../lib/content/render';
@@ -12,10 +11,10 @@ import RenderedBody from './RenderedBody.astro';
 interface Props {
   entry: DailyEntry;
   rendered: RenderedEntry;
+  time?: string;
 }
 
-const { entry, rendered } = Astro.props;
-const parts = zonedParts(entry.data.date, siteConfig.timezone);
+const { entry, rendered, time } = Astro.props;
 const plain =
   rendered.format === 'md'
     ? rendered.html
@@ -23,31 +22,23 @@ const plain =
         .replace(/\s+/g, ' ')
         .trim()
     : stripMarkdown(stripMdx(entry.body));
-const foldable = plain.length > 300;
 const locked = Boolean(entry.data.password);
+const foldable = !locked && plain.length > 300;
 const draft = entry.data.draft && import.meta.env.DEV;
-const pinLabel = locked
-  ? t('content.lockedDaily', { diary: siteConfig.labels.diary })
-  : entry.data.pin
-    ? t('content.pinnedDaily', { diary: siteConfig.labels.diary })
-    : '';
 const showTitle = siteConfig.home.showTitles && !entry.data.hideHomeTitle && entry.data.title.trim().length > 0;
-const hasTime = parts.hour !== 0 || parts.minute !== 0;
-const time = formatContentDate(entry.data.date, siteConfig.timezone, 'HH:mm');
 ---
 
 <article class:list={['a-entry', { 'a-entry--pinned': entry.data.pin, 'a-entry--locked': locked }]} data-entry>
   {
-    (pinLabel || draft) && (
+    (locked || draft) && (
       <p class="a-entry-pin">
-        {pinLabel && <Icon name={entry.data.pin ? 'i-pin' : 'i-lock'} className="a-ico" />}
-        {pinLabel}
+        {locked && <><Icon name="i-lock" className="a-ico" />{t('content.lockedDaily', { diary: siteConfig.labels.diary })}</>}
         {draft && <span class="a-draft">{t('common.draft')}</span>}
       </p>
     )
   }
   {
-    hasTime && (
+    time && (
       <p class="a-entry-time">
         <time datetime={entry.data.date.toISOString()}>{time}</time>
       </p>
@@ -77,7 +68,7 @@ const time = formatContentDate(entry.data.date, siteConfig.timezone, 'HH:mm');
       )
     }
     <a class="a-entry-more" href={entry.url}>
-      {locked ? t('content.unlock') : t('content.view')} <span class="a-entry-arrow" aria-hidden="true">↗</span>
+      {locked ? t('content.unlock') : t('content.view', { diary: siteConfig.labels.diary })} <span class="a-entry-arrow" aria-hidden="true">→</span>
     </a>
     {
       foldable && (

@@ -41,6 +41,7 @@ export interface Props {
   keywords?: string[];
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   view?: string;
+  navSection?: '/' | '/posts';
 }
 
 const {
@@ -57,6 +58,7 @@ const {
   keywords = [],
   jsonLd,
   view,
+  navSection = view === 'home' ? '/' : undefined,
 } = Astro.props;
 
 const pageName = pageTitle(title);
@@ -197,13 +199,13 @@ const clientI18n = getClientMessages(siteConfig.lang);
     <p class="a-sr" role="status" aria-live="polite" id="a-status"></p>
     <div class="a-loadbar" id="a-loadbar" aria-hidden="true"><span></span></div>
 
-    <Header />
+    <Header section={navSection} />
     <main id="main">
       <slot />
     </main>
     <Footer />
-    <Drawer />
-    {siteConfig.bottomNav.enabled && <BottomNav />}
+    <Drawer section={navSection} />
+    {siteConfig.bottomNav.enabled && <BottomNav section={navSection} />}
     <slot name="bodyEnd" />
     {siteConfig.inject.bodyEnd && <Fragment set:html={siteConfig.inject.bodyEnd} />}
   </body>
