@@ -18,16 +18,16 @@ const minutes = estimateReadingTime(entry.body, entry.format);
 ---
 
 <a class:list={['a-row', { 'is-pinned': entry.data.pin }]} href={entry.url}>
+  {
+    (entry.data.pin || locked || draft) && (
+      <span class="a-pin">
+        <Icon name={locked ? 'i-lock' : entry.data.pin ? 'i-pin' : 'i-file'} className="a-ico" />
+        {locked ? t('content.lockedPost') : entry.data.pin ? t('content.pinnedPost') : t('common.draft')}
+      </span>
+    )
+  }
   <span class="a-row-num">{String(index).padStart(2, '0')}</span>
   <span class="a-row-main">
-    {
-      (entry.data.pin || locked || draft) && (
-        <span class="a-pin">
-          <Icon name={locked ? 'i-lock' : entry.data.pin ? 'i-pin' : 'i-file'} className="a-ico" />
-          {locked ? t('content.lockedPost') : entry.data.pin ? t('content.pinnedPost') : t('common.draft')}
-        </span>
-      )
-    }
     <span class="a-row-title">{entry.data.title}</span>
     <span class="a-row-sum">{getDescription(entry, siteConfig.labels.diary)}</span>
   </span>
