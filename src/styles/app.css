@@ -364,10 +364,6 @@ a:focus-visible {
   display: none;
 }
 
-.a-locked-body .a-endmark {
-  margin-top: 48px;
-}
-
 /* 分类/标签明细的锁图标（原型只给了归档/首页的行内锁样式） */
 .a-detail-list-title .a-lock-inline {
   display: inline-block;
