@@ -1,11 +1,15 @@
 ---
 import { siteConfig } from '../../config/site';
 import { t } from '../../i18n/current';
-import { isNavLinkActive, navLabelFor } from '../../lib/nav';
+import { navCurrent, navLabelFor } from '../../lib/nav';
 import { isExternalUrl } from '../../lib/site';
 import Icon from '../common/Icon.astro';
 
-const path = Astro.url.pathname || '/';
+interface Props {
+  section?: string;
+}
+const { section } = Astro.props;
+const path = Astro.url.pathname;
 
 const fallbackTitles: Record<string, string> = {
   '/': siteConfig.labels.diary,
@@ -31,10 +35,6 @@ const items = siteConfig.bottomNav.items.map((item) => {
     icon: item.icon ?? fallbackIcons[item.link] ?? (external ? 'i-external' : 'i-link'),
   };
 });
-
-function active(href: string): boolean {
-  return isNavLinkActive(href, path);
-}
 ---
 
 <nav class="a-bottomnav" aria-label={t('nav.bottom')}>
@@ -43,7 +43,7 @@ function active(href: string): boolean {
       href={item.href}
       target={item.external ? '_blank' : undefined}
       rel={item.external ? 'noopener' : undefined}
-      aria-current={active(item.href) ? 'page' : undefined}
+      aria-current={navCurrent(item.href, path, section)}
     >
       <Icon name={item.icon} />
       <span>{item.title}</span>

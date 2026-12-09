@@ -9,6 +9,7 @@ import { siteConfig } from '../config/site';
 import { getClientMessages } from '../i18n/client';
 import { localeMeta, t } from '../i18n/current';
 import { absoluteUrl, canonicalPath, pageTitle } from '../lib/site';
+import { THEME_COLORS } from '../scripts/theme-colors';
 import '../styles/daybook.css';
 import '../styles/app.css';
 import '../styles/search.css';
@@ -41,6 +42,7 @@ export interface Props {
   keywords?: string[];
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   view?: string;
+  navSection?: '/' | '/posts';
 }
 
 const {
@@ -57,6 +59,7 @@ const {
   keywords = [],
   jsonLd,
   view,
+  navSection = view === 'home' ? '/' : undefined,
 } = Astro.props;
 
 const pageName = pageTitle(title);
@@ -93,42 +96,38 @@ const clientI18n = getClientMessages(siteConfig.lang);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#fdfbfb" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#1d1a27" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content={THEME_COLORS.light} media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content={THEME_COLORS.dark} media="(prefers-color-scheme: dark)" />
     {fontCssUrls.map((href) => (
       <link rel="stylesheet" href={href} />
     ))}
 
-    <script is:inline>
+    <script is:inline define:vars={{ themeColors: THEME_COLORS }}>
       (() => {
         const root = document.documentElement;
-        const lightColor = '#fdfbfb';
-        const darkColor = '#1d1a27';
-        const syncThemeColor = (isDark) => {
-          document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
-            meta.setAttribute('content', isDark ? darkColor : lightColor);
-          });
-        };
+        let stored;
         try {
-          const stored = localStorage.getItem('daybook-theme');
-          const mode = root.dataset.themeMode;
-          const preference =
-            stored === 'light' || stored === 'dark' || stored === 'system'
-              ? stored
-              : mode === 'light' || mode === 'dark'
-                ? mode
-                : 'system';
-          const isDark =
-            preference === 'dark' ||
-            (preference === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-          root.classList.toggle('dark', isDark);
-          root.dataset.theme = isDark ? 'dark' : 'light';
-          root.dataset.themePref = preference;
-          syncThemeColor(isDark);
+          stored = localStorage.getItem('daybook-theme');
         } catch {
-          root.dataset.theme = 'light';
-          root.dataset.themePref = 'light';
+          /* localStorage 不可用时按配置/系统偏好 */
         }
+        const mode = root.dataset.themeMode;
+        const preference =
+          stored === 'light' || stored === 'dark' || stored === 'system'
+            ? stored
+            : mode === 'light' || mode === 'dark'
+              ? mode
+              : 'system';
+        const isDark =
+          preference === 'dark' ||
+          (preference === 'system' && window.matchMedia?.('(prefers-color-scheme: dark)').matches === true);
+        const theme = isDark ? 'dark' : 'light';
+        root.classList.toggle('dark', isDark);
+        root.dataset.theme = theme;
+        root.dataset.themePref = preference;
+        document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+          meta.setAttribute('content', themeColors[theme]);
+        });
       })();
     </script>
 
@@ -200,13 +199,13 @@ const clientI18n = getClientMessages(siteConfig.lang);
     <p class="a-sr" role="status" aria-live="polite" id="a-status"></p>
     <div class="a-loadbar" id="a-loadbar" aria-hidden="true"><span></span></div>
 
-    <Header />
+    <Header section={navSection} />
     <main id="main">
       <slot />
     </main>
     <Footer />
-    <Drawer />
-    {siteConfig.bottomNav.enabled && <BottomNav />}
+    <Drawer section={navSection} />
+    {siteConfig.bottomNav.enabled && <BottomNav section={navSection} />}
     <slot name="bodyEnd" />
     {siteConfig.inject.bodyEnd && <Fragment set:html={siteConfig.inject.bodyEnd} />}
   </body>

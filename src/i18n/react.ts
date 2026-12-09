@@ -25,7 +25,7 @@ export function getSearchMessages(lang: SiteLang, diaryLabel: string): SearchMes
     countOther: t('search.countOther'),
     errorKicker: t('search.errorKicker'),
     error: t('search.error'),
-    idle: t('search.idle', { diary: diaryLabel }),
+    idle: t('search.idle'),
     hint: t('search.hint'),
     empty: t('search.empty'),
     counts: t('search.counts', { diary: diaryLabel }),

@@ -37,7 +37,7 @@ const messages = {
   'common.skipToContent': 'Skip to content',
   'common.draft': 'Draft',
   'common.comments': 'Comments',
-  'common.expand': 'Read more',
+  'common.expand': 'Expand entry',
   'common.collapse': 'Collapse',
   'common.untitled': 'Untitled',
 
@@ -53,7 +53,7 @@ const messages = {
   'content.pinnedPost': 'Pinned article',
   'content.pinnedDaily': 'Pinned {diary}',
   'content.unlock': 'Unlock to read',
-  'content.view': 'View original',
+  'content.view': 'Read this entry',
 
   'nav.search': 'Search',
   'nav.main': 'Main navigation',
@@ -196,8 +196,8 @@ const messages = {
   'search.countOther': '{count} results',
   'search.errorKicker': 'Index not ready',
   'search.error': 'The search index has not been generated. Run pnpm build; Pagefind will create it in dist.',
-  'search.idle': 'Type a keyword to search {diary}, articles, and pages.',
-  'search.hint': 'Press ESC to close',
+  'search.idle': 'Find an entry by typing a few words.',
+  'search.hint': 'Press Esc to close',
   'search.empty': 'Nothing found. Try another word.',
   'search.counts': '{diary} {daily} · Articles {post} · Pages {page}',
   'search.viewAllOne': 'View all {count} result',

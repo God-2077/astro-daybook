@@ -36,3 +36,10 @@ export function isNavLinkActive(link: string, pathname: string): boolean {
   if (link === '/') return path === '/';
   return path === link || path.startsWith(`${link}/`) || (link === '/posts' && path.startsWith('/post/'));
 }
+
+/** 优先标记当前页，详情与分页则标记它们所属的栏目。 */
+export function navCurrent(link: string, pathname: string, section?: string): 'page' | 'location' | undefined {
+  if (link === (pathname.replace(/\/$/, '') || '/')) return 'page';
+  const active = section ? section === link : isNavLinkActive(link, pathname);
+  return active ? 'location' : undefined;
+}

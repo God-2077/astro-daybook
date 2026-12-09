@@ -24,7 +24,7 @@ const messages = {
   'common.skipToContent': '本文へスキップ',
   'common.draft': '下書き',
   'common.comments': 'コメント',
-  'common.expand': '全文を読む',
+  'common.expand': '全文を表示',
   'common.collapse': '閉じる',
   'common.untitled': '無題',
 
@@ -40,7 +40,7 @@ const messages = {
   'content.pinnedPost': '固定された記事',
   'content.pinnedDaily': '固定された{diary}',
   'content.unlock': 'ロックを解除して読む',
-  'content.view': '原文を読む',
+  'content.view': 'この{diary}を読む',
 
   'nav.search': '検索',
   'nav.main': 'メインナビゲーション',
@@ -184,8 +184,8 @@ const messages = {
   'search.errorKicker': 'インデックス未準備',
   'search.error':
     '検索インデックスがまだ生成されていません。pnpm build を実行すると、Pagefind が dist にインデックスを作成します。',
-  'search.idle': 'キーワードを入力して、{diary}・記事・ページを検索します。',
-  'search.hint': '中国語・日本語は Pagefind の分かち書きを使用 · ESC で閉じる',
+  'search.idle': 'キーワードを入力して、以前書いたものを探す。',
+  'search.hint': 'Esc で閉じる',
   'search.empty': '見つかりませんでした。別の言葉で試してください。',
   'search.counts': '{diary} {daily} · 記事 {post} · ページ {page}',
   'search.viewAllOne': '全 {count} 件を見る',

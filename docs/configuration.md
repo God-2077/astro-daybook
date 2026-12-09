@@ -181,10 +181,10 @@ nav: [
 | 字段 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `dailyTitleFallback.detail` | 内置策略或 `{ template }` | `'date'` | 详情页：隐藏 H1 的文本、浏览器标题、面包屑、JSON-LD 与 Pagefind |
-| `dailyTitleFallback.archive` | 内置策略或 `{ template }` | `'slug'` | 归档列表标题 |
+| `dailyTitleFallback.archive` | 内置策略或 `{ template }` | `'excerpt'` | 归档列表标题，优先取公开描述，否则取正文摘要 |
 | `dailyTitleFallback.feed` | 内置策略或 `{ template }` | `'date'` | 三份 RSS 的条目标题 |
 
-每个值可以是 `'date'`（站点时区下的日期，`zh_CN` 显示为 `2026-10-21`）、`'slug'`（如 `2026/10/21-night`）、`'untitled'`（当前语言的「未命名」），或 `{ template: '...' }`。模板占位符只支持 `{date}`、`{slug}`、`{diary}`（即 `labels.diary`）、`{untitled}`；未知占位符或空模板会中断构建。
+每个值可以是 `'date'`（站点时区下的日期，`zh_CN` 显示为 `2026-10-21`）、`'slug'`（如 `2026/10/21-night`）、`'untitled'`（当前语言的「未命名」），或 `{ template: '...' }`。归档还支持 `'excerpt'`，从公开摘要开头逐句取到至少 6 个文字或数字，标点与空白不计入这个下限。整段仍然太短时，在原文后附上站点时区的日期。结果超过 48 个 Unicode 码点时，保留前 48 个并加省略号。加密日记使用作者填写的公开描述或当前语言的加密提示。模板占位符只支持 `{date}`、`{slug}`、`{diary}`（即 `labels.diary`）、`{untitled}`；未知占位符或空模板会中断构建。
 
 ```ts
 // src/config/site.ts

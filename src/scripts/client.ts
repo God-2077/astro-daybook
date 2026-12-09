@@ -1,11 +1,11 @@
 import { format } from '../i18n/format';
 import { articleTier, diaryScale, diaryTier } from '../lib/heat';
 import { readClientMessages } from './client-messages';
+import { THEME_COLORS } from './theme-colors';
 
 const messages = readClientMessages();
 
 const THEME_KEY = 'daybook-theme';
-const THEME_COLORS = { light: '#fdfbfb', dark: '#1d1a27' } as const;
 
 type Theme = 'light' | 'dark';
 type ThemePreference = Theme | 'system';

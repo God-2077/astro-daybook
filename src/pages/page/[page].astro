@@ -2,7 +2,7 @@
 import FeedHead from '../../components/content/FeedHead.astro';
 import HomeFeed from '../../components/views/HomeFeed.astro';
 import { siteConfig } from '../../config/site';
-import { t, tCount } from '../../i18n/current';
+import { t } from '../../i18n/current';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { entriesForSurface } from '../../lib/content/entries';
 import { slicePage, totalPagesFor } from '../../lib/pagination';
@@ -21,17 +21,6 @@ const requested = Number(Astro.params.page);
 const all = (await entriesForSurface('home', 'daily')) as DailyEntry[];
 const slice = slicePage(all, requested, siteConfig.pagination.daily);
 if (!slice) return Astro.redirect('/404');
-
-const pinned = all.filter((entry) => entry.data.pin).length;
-const meta = all.length
-  ? [
-      t('home.metaTotal', { entries: tCount('entries', all.length) }),
-      pinned ? t('home.metaPinned', { pinned: tCount('pinned', pinned) }) : '',
-      t('home.metaSorted'),
-    ]
-      .filter(Boolean)
-      .join(' · ')
-  : t('home.emptyTitle', { diary: siteConfig.labels.diary });
 ---
 
 <BaseLayout
@@ -48,7 +37,8 @@ const meta = all.length
       <FeedHead
         title={siteConfig.home.title}
         subtitle={siteConfig.home.subtitle || siteConfig.subtitle || siteConfig.description}
-        meta={meta}
+        total={all.length}
+        pinned={all.filter((entry) => entry.data.pin).length}
       />
       <HomeFeed
         entries={slice.items}
