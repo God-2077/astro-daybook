@@ -91,6 +91,17 @@ const messages = {
   'pager.nextAria': '次へ',
   'pager.pageTitle': '{page} ページ',
 
+  'studio.title': '執筆設定',
+  'studio.local': 'このブラウザのみ',
+  'studio.toggle': '編集ボタンを表示',
+  'studio.hint': '日記と記事の詳細ページに表示します。設定は自動保存されます。',
+  'studio.on': 'オン',
+  'studio.off': 'オフ',
+  'studio.repo': 'リポジトリ',
+  'studio.edit': '編集',
+  'studio.open': '新しいタブで Astro Blog Studio を開いて編集',
+  'studio.error': '設定を保存するにはローカルストレージを許可してください。',
+
   'detail.end': 'おわり · {date}',
   'detail.lockedType': 'ロックされた{type}',
   'detail.updated': '更新日 {date}',

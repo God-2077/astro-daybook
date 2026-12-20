@@ -104,6 +104,17 @@ const messages = {
   'pager.nextAria': 'Next',
   'pager.pageTitle': 'Page {page}',
 
+  'studio.title': 'Writing settings',
+  'studio.local': 'This browser only',
+  'studio.toggle': 'Show edit button',
+  'studio.hint': 'Edit diary entries and posts from their own pages. Changes are saved automatically.',
+  'studio.on': 'On',
+  'studio.off': 'Off',
+  'studio.repo': 'Repository',
+  'studio.edit': 'Edit',
+  'studio.open': 'Edit in Astro Blog Studio in a new tab',
+  'studio.error': 'Allow local storage to save this setting.',
+
   'detail.end': 'The end · {date}',
   'detail.lockedType': 'Locked {type}',
   'detail.updated': 'Updated {date}',

@@ -265,7 +265,14 @@ export interface InjectConfigInput {
   bodyEnd?: string;
 }
 
+export interface StudioConfig {
+  enabled: boolean;
+  url: string;
+  repo: string;
+}
+
 export interface SiteConfig {
+  studio: StudioConfig;
   /** 构建语言；决定主题 UI、日期与站点默认文案。 */
   lang: SiteLang;
   title: string;
@@ -333,6 +340,7 @@ export interface SiteConfigInput {
   home?: Partial<HomeConfig>;
   labels?: Partial<LabelsConfig>;
   mdx?: MdxConfigInput;
+  studio?: Partial<StudioConfig>;
   inject?: InjectConfigInput;
 }
 

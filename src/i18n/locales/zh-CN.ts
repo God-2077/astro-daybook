@@ -89,6 +89,17 @@ const messages = {
   'pager.nextAria': '下一页',
   'pager.pageTitle': '第 {page} 页',
 
+  'studio.title': '写作设置',
+  'studio.local': '仅当前浏览器',
+  'studio.toggle': '显示编辑按钮',
+  'studio.hint': '在日记和文章详情页显示编辑入口，设置自动保存。',
+  'studio.on': '已开启',
+  'studio.off': '已关闭',
+  'studio.repo': '仓库',
+  'studio.edit': '编辑',
+  'studio.open': '在新标签页用 Astro Blog Studio 编辑',
+  'studio.error': '浏览器无法保存此设置，请允许使用本地存储。',
+
   'detail.end': '完 · {date}',
   'detail.lockedType': '加密{type}',
   'detail.updated': '更新于 {date}',

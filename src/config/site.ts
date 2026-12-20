@@ -297,6 +297,13 @@ export const siteConfig = defineSiteConfig({
     },
   },
 
+  // 启用后 /panel 可在本机显示编辑入口。网址、仓库名和源路径（含加密页）会公开。
+  studio: {
+    enabled: false,
+    url: '', // 例如 https://studio.example.com/
+    repo: '', // 例如 owner/blog-content
+  },
+
   /**
    * 全站自定义 HTML 注入（可选）。
    *

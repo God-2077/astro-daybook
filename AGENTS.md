@@ -63,13 +63,14 @@ tests/           单元断言与构建产物断言
 astro.config.ts  markdown 管线、env schema、集成、alias `@` → `src`；内容模式加载 content/config
 ```
 
-路由（`src/pages`）：`/`、`/page/[page]`、`/posts`、`/posts/page/[page]`、`/[...slug]`（日记/文章详情）、`/[...page]`（`content/pages` 独立页面，如 `/music`）、`/about`、`/friends`、`/archives`、`/categories`(+`/[category]`)、`/tags`(+`/[tag]`)、`/404`，以及 `feed.xml` / `feed-diary.xml` / `feed-posts.xml`、`sitemap.xml`、`robots.txt`。
+路由（`src/pages`）：`/`、`/page/[page]`、`/posts`、`/posts/page/[page]`、`/[...slug]`（日记/文章详情）、`/[...page]`（`content/pages` 独立页面，如 `/music`）、`/panel`（仅启用 Studio 时）、`/about`、`/friends`、`/archives`、`/categories`(+`/[category]`)、`/tags`(+`/[tag]`)、`/404`，以及 `feed.xml` / `feed-diary.xml` / `feed-posts.xml`、`sitemap.xml`、`robots.txt`。
 
 数据流：当前模式的内容根（默认 `src/content/`，内容模式为 `CONTENT_REPO`）里的 frontmatter 经 Zod 校验 → `src/lib/content/` 解析、排序、筛选 → `src/pages/` 在构建期取数并渲染 Astro 模板 → 静态 HTML + 少量交互岛；`postbuild` 再对 `dist/` 建立 Pagefind 索引。
 
 约定：
 
 - 集合定义在 `src/content.config.ts`，schema 在 `src/lib/content/schema.ts`；两者都是 strict，写错字段会构建失败。
+- 快速编辑由 `studio.enabled` 控制，启用时 `studio.url` 与 `studio.repo` 必填。`/panel` 只控制本机显示，密码保护页的源路径也会公开。详见 [配置说明](./docs/configuration.md#快速编辑-studio)。
 - 配置是 TS 文件而非 YAML，加载时经 `src/config/schema.ts` 校验，非法值中断构建并指出字段路径。
 - 内容目录与 publicDir 不硬编码：统一用 `src/lib/content/paths.ts` 的 `contentBase` / `contentGlobBase` / `relativePathForCollection` / `resolvePublicDir`；新增读取内容路径的代码时不要写死 `src/content/` 或 `public/`。
 - 内容模式下 `src/config/site.ts` / `links.ts` 会被插件替换为内容仓库配置，页面代码继续从这两个模块导入即可；配置加载与校验在 `scripts/site-context.ts`。

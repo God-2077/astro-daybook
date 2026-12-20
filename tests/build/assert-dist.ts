@@ -321,6 +321,29 @@ assert.equal((locked.match(/data-pagefind-body/g) ?? []).length, 1);
 assert.doesNotMatch(locked, /返回文章|a-crumb/, '加密详情页不应有返回文章链接');
 assert.match(locked, /<a class="a-meta-type" href="\/posts">文章<\/a>/, '加密文章类型应链接到文章索引');
 
+if (siteConfig.studio.enabled) {
+  const panel = read('panel/index.html');
+  assert.match(panel, /data-studio-toggle/);
+  assert.match(panel, /noindex/);
+  assert.doesNotMatch(panel, /data-pagefind-body/);
+  assert.ok(!sitemap.includes(`${siteUrl}/panel`));
+  for (const [html, source] of [
+    [locked, 'src/content/post/locked-letter.md'],
+    [untitledDaily, 'src/content/daily/2026/10/21-night.md'],
+  ] as const) {
+    const link = html.match(/data-studio-edit hidden>\s*<a [^>]*href="([^"]+)"[^>]*target="_blank"/)?.[1];
+    assert.ok(link);
+    const url = new URL(link.replaceAll('&amp;', '&'));
+    assert.ok(url.hash.startsWith('#/edit?'));
+    const params = new URLSearchParams(url.hash.slice(7));
+    assert.equal(params.get('path'), source);
+    assert.equal(params.get('repo'), siteConfig.studio.repo);
+  }
+} else {
+  assert.ok(!exists('panel/index.html'));
+  assert.doesNotMatch(locked + untitledDaily, /data-studio-edit/);
+}
+
 const hiddenSearch = read('post/reinstall/index.html');
 assert.doesNotMatch(hiddenSearch, /data-pagefind-body/);
 

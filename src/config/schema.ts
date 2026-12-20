@@ -323,6 +323,13 @@ export const siteConfigSchema = z.strictObject({
   rss: rssSchema.optional(),
   /** 评论配置。 */
   comments: commentsSchema.optional(),
+  studio: z
+    .strictObject({
+      enabled: z.boolean().optional(),
+      url: z.string().trim().optional(),
+      repo: z.string().trim().optional(),
+    })
+    .optional(),
   /** 自定义 HTML 注入。 */
   inject: injectSchema.optional(),
   /** robots.txt 配置。 */

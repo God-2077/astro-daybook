@@ -53,6 +53,7 @@ export type {
   SiteConfig,
   SiteConfigInput,
   SitemapConfig,
+  StudioConfig,
   TaxonomyConfig,
   ThemeMode,
   TwikooConfig,

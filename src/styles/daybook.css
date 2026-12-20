@@ -515,6 +515,58 @@ html[data-theme-pref="system"] .a-ico-auto { display: block; }
 }
 .a-pagehead-wide { max-width: var(--index); }
 
+/* 写作设置 */
+.a-studio {
+  max-width: var(--feed);
+  margin: 36px auto 0;
+  color: hsl(var(--muted-foreground));
+  font-size: 14px;
+  line-height: 1.7;
+}
+.a-studio-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-block: 22px;
+  border-block: 1px solid hsl(var(--border));
+  cursor: pointer;
+}
+.a-studio-toggle strong {
+  display: block;
+  margin-bottom: 4px;
+  font: 18px/1.5 var(--font-bold);
+  color: hsl(var(--card-foreground));
+}
+.a-studio-toggle input {
+  flex: none;
+  margin-left: auto;
+  width: 18px;
+  height: 18px;
+  accent-color: hsl(var(--rose));
+  cursor: pointer;
+}
+.a-studio-state { white-space: nowrap; }
+.a-studio-toggle input:checked + .a-studio-state,
+.a-studio [role="alert"] { color: hsl(var(--rose)); }
+.a-studio-toggle input:checked + .a-studio-state span:first-child,
+.a-studio-toggle input:not(:checked) + .a-studio-state span:last-child { display: none; }
+.a-studio dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 12px 28px;
+  padding-block: 24px;
+}
+.a-studio dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font: 13px/1.8 var(--font-mono);
+  color: hsl(var(--card-foreground));
+}
+@media (max-width: 767px) {
+  .a-studio dl { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .a-studio dd + dt { margin-top: 12px; }
+}
+
 /* 日记流页头：B 的 b-feedhead 构图 + A 的纸面语言（左标题组 / 右手绘线稿） */
 .a-feedhead {
   display: flex;

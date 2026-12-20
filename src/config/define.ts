@@ -44,6 +44,7 @@ import {
   DEFAULT_RSS,
   DEFAULT_SEO,
   DEFAULT_SITEMAP,
+  DEFAULT_STUDIO,
   DEFAULT_THEME,
   DEFAULT_TIMEZONE,
   defaultBottomNav,
@@ -191,6 +192,22 @@ function validateSite(input: SiteConfig, file: string): void {
     fail(file, 'url', 'url 只支持 http:// 或 https://');
   }
   if (url.search || url.hash) fail(file, 'url', 'url 不能包含查询参数或 hash');
+
+  if (input.studio.enabled) {
+    const studio = URL.parse(input.studio.url);
+    if (
+      !studio ||
+      !/^https?:\/\//i.test(input.studio.url) ||
+      studio.username ||
+      studio.password ||
+      /[?#]/.test(input.studio.url)
+    ) {
+      fail(file, 'studio.url', '请填写不含凭据、查询参数和片段的 HTTP(S) 地址');
+    }
+    if (!/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\/(?!\.{1,2}$)[a-z0-9_.-]+$/i.test(input.studio.repo)) {
+      fail(file, 'studio.repo', '请填写 owner/name 格式的目标仓库');
+    }
+  }
 
   const currentYear = currentYearInTimeZone(input.timezone);
   if (input.since > currentYear + 1 || input.since < 1900) {
@@ -345,6 +362,11 @@ function resolveSite(parsed: SiteConfigInput, file: string): SiteConfig {
         locale: parsed.comments?.artalk?.locale ?? locale.artalkLang,
         pageSize: parsed.comments?.artalk?.pageSize ?? DEFAULT_COMMENTS.artalk.pageSize,
       },
+    },
+    studio: {
+      enabled: parsed.studio?.enabled ?? DEFAULT_STUDIO.enabled,
+      url: parsed.studio?.url ?? DEFAULT_STUDIO.url,
+      repo: parsed.studio?.repo ?? DEFAULT_STUDIO.repo,
     },
     inject: {
       headEnd: parsed.inject?.headEnd ?? DEFAULT_INJECT.headEnd,

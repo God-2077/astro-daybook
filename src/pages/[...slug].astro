@@ -13,6 +13,7 @@ import { estimateReadingTime, getDescription } from '../lib/content/description'
 import { encryptContent } from '../lib/content/encrypt';
 import { getAllEntries, getEntryByUrl, isIndexable, taxonomyHref } from '../lib/content/entries';
 import { renderEntry } from '../lib/content/render';
+import { studioEditUrl } from '../lib/content/studio';
 import { getEntryTitle } from '../lib/content/title';
 import { absoluteUrl } from '../lib/site';
 import type { PostEntry } from '../types/content';
@@ -154,6 +155,12 @@ const articleLd = isLocked
                   <span>{t('detail.updated', { date: formatDisplayDate(entry.data.updated, siteConfig.timezone) })}</span>
                 )}
                 {entry.data.draft && <span class="a-draft">{t('common.draft')}</span>}
+                {siteConfig.studio.enabled && (
+                  <span data-studio-edit hidden>
+                    <a class="a-meta-type" href={studioEditUrl(siteConfig.studio, entry.filePath)}
+                      target="_blank" rel="noopener noreferrer" aria-label={t('studio.open')}>{t('studio.edit')}</a>
+                  </span>
+                )}
               </p>
               <h1
                 id="a-article-title"

@@ -219,6 +219,8 @@ export const DEFAULT_DAILY_TITLE_FALLBACK: DailyTitleFallbackConfig = {
  */
 export const DEFAULT_THEME: ThemeMode = 'system';
 
+export const DEFAULT_STUDIO = { enabled: false, url: '', repo: '' } as const;
+
 /**
  * MDX 增强的默认值。
  *

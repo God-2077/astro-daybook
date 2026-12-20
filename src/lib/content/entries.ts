@@ -11,6 +11,7 @@ import { readRawFrontmatter } from './raw';
 export const RESERVED_PREFIXES = ['/page/', '/posts/page/', '/categories/', '/tags/'];
 export const FIXED_ROUTES = new Set([
   '/',
+  ...(siteConfig.studio.enabled ? ['/panel'] : []),
   '/posts',
   '/categories',
   '/tags',

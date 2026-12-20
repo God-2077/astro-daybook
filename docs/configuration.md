@@ -230,6 +230,25 @@ lightGallery 采用 GPLv3 / 商业双许可，授权 key 走环境变量 `PUBLIC
 
 警告的处理见[排错的「图片放大控制台警告」](./troubleshooting.md#图片放大控制台警告)。
 
+### 快速编辑 `studio`
+
+在当前模式的 `site.ts` 中配置已部署且支持 `#/edit` 的 Astro Blog Studio。先在 Studio 中添加目标仓库，确认其分支与站点内容一致。
+
+```ts
+studio: {
+  enabled: true,
+  url: 'https://studio.example.com/',
+  repo: 'owner/blog-content',
+},
+```
+
+- 默认关闭。省略 `studio` 或设置 `enabled: false` 时，不生成设置页和编辑链接，原有 `/panel` 地址仍可使用。
+- 启用时必填 `url` 和 `repo`。网址支持 HTTP(S) 及部署子目录，不能包含凭据、查询参数或片段。仓库名使用 `owner/name`，不要填克隆地址或令牌。已有内容占用 `/panel` 时需先修改其地址。
+- 构建后直接访问 `/panel`，开启「显示编辑按钮」。开关默认关闭，自动保存在当前浏览器的站点本地存储中。面板不加入默认导航、站点地图或站内搜索。
+- 在日记或文章详情页点击「编辑」，新标签页会通过 `#/edit?path=…&repo=…` 打开对应源文件。文件名取自实际路径，修改 `slug` 或 `permalink` 不影响定位。独立内容仓库传 `daily/11月-1日.md`，主题仓库传 `src/content/daily/11月-1日.md`。
+
+**公开范围**：启用后，任何访客都可以从静态页面读取 Studio 网址、仓库名和源文件路径，包括密码保护页的文件名。开关只控制按钮显示。跳转无需解锁正文，编辑权限由 Studio 和目标仓库控制。
+
 ### 自定义 HTML 注入 `inject`
 
 需要往所有页面插入自有 HTML（站点验证 `<meta>`、统计脚本、自定义 `<script>` / `<style>`）时用 `inject`：

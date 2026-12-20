@@ -91,6 +91,17 @@ const messages = {
   'pager.nextAria': '下一頁',
   'pager.pageTitle': '第 {page} 頁',
 
+  'studio.title': '寫作設定',
+  'studio.local': '僅限此瀏覽器',
+  'studio.toggle': '顯示編輯按鈕',
+  'studio.hint': '在日記和文章內頁顯示編輯入口，設定自動儲存。',
+  'studio.on': '已開啟',
+  'studio.off': '已關閉',
+  'studio.repo': '儲存庫',
+  'studio.edit': '編輯',
+  'studio.open': '在新分頁用 Astro Blog Studio 編輯',
+  'studio.error': '瀏覽器無法儲存此設定，請允許使用本機儲存空間。',
+
   'detail.end': '完 · {date}',
   'detail.lockedType': '加密{type}',
   'detail.updated': '更新於 {date}',

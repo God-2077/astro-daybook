@@ -555,7 +555,41 @@ function setupContentEnhancements(): void {
   }
 }
 
+const STUDIO_KEY = 'daybook:studio-edit';
+
+function syncStudio(): void {
+  const control = document.querySelector<HTMLInputElement>('[data-studio-toggle]');
+  const link = document.querySelector<HTMLElement>('[data-studio-edit]');
+  if (!control && !link) return;
+
+  try {
+    const enabled = localStorage.getItem(STUDIO_KEY) === '1';
+    if (link) link.hidden = !enabled;
+    if (control) {
+      control.checked = enabled;
+      control.disabled = false;
+    }
+  } catch {
+    if (link) link.hidden = true;
+    document.querySelector('[data-studio-error]')?.removeAttribute('hidden');
+  }
+}
+
+function changeStudio(event: Event): void {
+  const control = event.target;
+  if (!(control instanceof HTMLInputElement && control.matches('[data-studio-toggle]'))) return;
+  const error = document.querySelector<HTMLElement>('[data-studio-error]');
+  try {
+    localStorage.setItem(STUDIO_KEY, control.checked ? '1' : '0');
+    if (error) error.hidden = true;
+  } catch {
+    control.checked = !control.checked;
+    if (error) error.hidden = false;
+  }
+}
+
 function initPage(): void {
+  syncStudio();
   syncThemeControls();
   closeMenus();
   document.body.classList.remove('a-drawer-open');
@@ -684,6 +718,10 @@ function boot(): void {
   if (!document.documentElement.dataset.daybookBound) {
     document.documentElement.dataset.daybookBound = 'true';
     document.addEventListener('click', onClick);
+    document.addEventListener('change', changeStudio);
+    window.addEventListener('storage', (event) => {
+      if (event.key === STUDIO_KEY || event.key === null) syncStudio();
+    });
     document.addEventListener('keydown', onKey);
     document.addEventListener('astro:before-preparation', startNavigation);
     document.addEventListener('astro:after-preparation', () => progressNavigation(86));
@@ -699,6 +737,7 @@ function boot(): void {
       initPage();
     });
     window.addEventListener('pageshow', (event) => {
+      syncStudio();
       if (event.persisted) resetNavigation();
     });
     document.addEventListener('daybook:content-unlocked', () => {

@@ -1,0 +1,40 @@
+---
+import { siteConfig } from '../config/site';
+import { t } from '../i18n/current';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+// 关闭时不占用 /panel，允许已有文章或独立页面继续使用这个地址。
+export function getStaticPaths() {
+  return siteConfig.studio.enabled ? [{ params: { panel: 'panel' } }] : [];
+}
+---
+
+<BaseLayout title={t('studio.title')} canonical="/panel" view="panel" noindex>
+  <section class="a-view" data-view="panel" aria-labelledby="a-studio-title" data-pagefind-ignore="all">
+    <div class="a-wrap">
+      <header class="a-pagehead">
+        <h1 id="a-studio-title">{t('studio.title')}</h1>
+        <p class="a-pagehead-meta">{t('studio.local')}</p>
+      </header>
+      <div class="a-studio">
+        <label class="a-studio-toggle">
+          <span>
+            <strong id="a-studio-label">{t('studio.toggle')}</strong>
+            <span id="a-studio-hint">{t('studio.hint')}</span>
+          </span>
+          <input type="checkbox" role="switch" aria-labelledby="a-studio-label" aria-describedby="a-studio-hint" data-studio-toggle disabled />
+          <span aria-hidden="true" class="a-studio-state">
+            <span>{t('studio.off')}</span><span>{t('studio.on')}</span>
+          </span>
+        </label>
+        <p role="alert" data-studio-error hidden>{t('studio.error')}</p>
+        <dl>
+          <dt>Astro Blog Studio</dt>
+          <dd>{siteConfig.studio.url}</dd>
+          <dt>{t('studio.repo')}</dt>
+          <dd>{siteConfig.studio.repo}</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
