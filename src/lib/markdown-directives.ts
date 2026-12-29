@@ -43,7 +43,18 @@ interface MutableDirective {
   data?: DirectiveData;
 }
 
-const CONTAINER_NAMES = new Set(['note', 'tip', 'important', 'warning', 'caution', 'fold', 'music', 'timeline', 'event']);
+const CONTAINER_NAMES = new Set([
+  'note',
+  'tip',
+  'important',
+  'warning',
+  'caution',
+  'cap',
+  'fold',
+  'music',
+  'timeline',
+  'event',
+]);
 const LEAF_NAMES = new Set(['github', 'youtube', 'bilibili', 'meting', 'hr']);
 const TEXT_NAMES = new Set(['underline', 'ins', 'kbd', 'hidden', 'abbr']);
 
@@ -606,6 +617,15 @@ function handleContainer(
     case 'warning':
     case 'caution':
       setAlert(node, lang);
+      return;
+    case 'cap':
+      // MDX 先按正常流程渲染组件，最后由 CapBlocks 编码标记内的 HTML。
+      node.type = 'blockquote';
+      node.data = { hName: 'daybook-cap-block' };
+      // GFM 会把脚注定义移到文末，给移出的正文也保留同样的边界。
+      visit(node as unknown as Blockquote, 'footnoteDefinition', (note) => {
+        note.children = [{ type: 'blockquote', data: { hName: 'daybook-cap-block' }, children: note.children }];
+      });
       return;
     case 'fold':
       setFold(node, lang);

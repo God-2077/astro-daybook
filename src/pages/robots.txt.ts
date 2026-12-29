@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { siteConfig } from '../config/site';
 import { t } from '../i18n/current';
+import { isProtected } from '../lib/content/access';
 import { getAllEntries } from '../lib/content/entries';
 import { absoluteUrl } from '../lib/site';
 
@@ -10,7 +11,7 @@ export const GET: APIRoute = async () => {
   }
 
   const lines = ['User-agent: *', 'Allow: /'];
-  const protectedPaths = (await getAllEntries()).filter((entry) => entry.data.password).map((entry) => entry.url);
+  const protectedPaths = (await getAllEntries()).filter(isProtected).map((entry) => entry.url);
   const disallow = [...new Set([...siteConfig.robots.disallow, ...protectedPaths])];
   for (const path of disallow) lines.push(`Disallow: ${path}`);
   lines.push('', `Sitemap: ${absoluteUrl('/sitemap.xml')}`, '');

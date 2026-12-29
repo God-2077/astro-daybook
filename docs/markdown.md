@@ -9,7 +9,7 @@ Daybook 的正文管线在 CommonMark 与 GFM 之外加了一组扩展：数学�
 - 覆盖：CommonMark 与 GFM 之外的正文扩展，以及它们在 `.md` / `.mdx` 里的写法。
 - 不覆盖：基础 Markdown 语法；frontmatter、内容目录、URL、可见性与密码保护（见[写作指引](./writing.md)）。
 - 不覆盖：Meting-API 的参数、返回结构与缓存（见 [Meting API](./developers/meting-api.md)）；播放器的属性、行为与资源位置（见[音乐播放器](./music-player.md)）。
-- 构建期处理：指令由 `remark-directive` 解析，在构建期转换成普通 HTML；浏览器端不解析 Markdown。需要浏览器端脚本的只有 Mermaid 图表、代码复制、GitHub 卡片、视频 iframe、隐藏文字的点击切换与音乐播放器。
+- 构建期处理：指令由 `remark-directive` 解析，在构建期转换成普通 HTML；浏览器端不解析 Markdown。需要浏览器端脚本的只有 Mermaid 图表、代码复制、GitHub 卡片、视频 iframe、隐藏文字的点击切换、Cap 验证与音乐播放器。
 - 样式：扩展沿用纸页规则（1px 细线、无圆角、无投影），只有 GitHub Alert 的语义色和音乐播放器卡片是例外。
 
 | 写法 | 作用 |
@@ -20,7 +20,7 @@ Daybook 的正文管线在 CommonMark 与 GFM 之外加了一组扩展：数学�
 | `> [!NOTE]` | GitHub Alert |
 | `:underline[...]` 等文本指令 | 行内下划线、键帽、隐藏文字、缩写 |
 | `::github{...}`、`::youtube{...}`、`::bilibili{...}`、`::meting{...}`、`::hr` | 叶子指令 |
-| `:::note` 等容器指令 | Alert、折叠块、YAML 歌单、时间线 |
+| `:::note` 等容器指令 | Alert、局部 Cap 验证、折叠块、YAML 歌单、时间线 |
 
 ## 数学公式
 
@@ -110,6 +110,7 @@ sequenceDiagram
 | `::meting{...}` | Meting 歌单播放器 |
 | `::hr` | 实线分隔 |
 | `:::note`、`:::tip`、`:::important`、`:::warning`、`:::caution` | GitHub Alert |
+| `:::cap` | [局部 Cap 验证](#局部-cap-验证) |
 | `:::fold[标题]` | 折叠块 |
 | `:::music` | YAML 歌单 |
 | `::::timeline` 与 `:::event` | 时间线 |
@@ -148,6 +149,31 @@ sequenceDiagram
 ```
 
 - 容器写法同样支持 `:::important`、`:::warning`、`:::caution`；省略 `[标题]` 时使用默认标题。
+
+## 局部 Cap 验证
+
+先配置[站点的 Cap 服务](./configuration.md#cap-人机验证)。在 `.md` 或 `.mdx` 中，将需要验证的内容放在一对独占一行的标记之间。
+
+```markdown
+这段文字公开可读。
+
+:::cap
+## 写给读者的补充
+
+勾选本页任意一个验证码后，就能看到这段**加粗的文字**。
+:::
+
+这里继续公开。
+
+:::cap
+第二个片段也会同时展开。
+:::
+```
+
+- 同页显示的验证块和整篇 Cap 日记共用一次验证。设置了 `password` 的日记只在详情页提供解锁入口，日记流中的验证不会解锁它们。刷新或切换页面后重新验证。局部内容里的标题在验证通过后才会加入目录。
+- 设置 [`cap: true`](./writing.md#cap-人机验证) 后，标记内外的内容都随整篇解锁，不会再显示局部验证码。仅使用 `password` 和局部验证块时，先输入整篇密码，解密后再验证局部内容。
+- 自动摘要、SEO 描述、站内搜索和 RSS 会跳过验证块。手写的标题、`description` 和块外的内容仍然公开。需要保护的脚注定义也要写在块内。
+- 验证块随静态页面编码分发，只适合减少简单抓取。不要放入敏感信息。
 
 ## 折叠块
 

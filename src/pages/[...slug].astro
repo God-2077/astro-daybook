@@ -1,17 +1,17 @@
 ---
 import CommentsSection from '../components/comments/CommentsSection.astro';
-import LockedContent from '../components/content/LockedContent.tsx';
+import CapGate from '../components/content/CapGate.astro';
+import PasswordGate from '../components/content/PasswordGate.astro';
 import RenderedBody from '../components/content/RenderedBody.astro';
 import Toc from '../components/content/Toc.astro';
 import { siteConfig } from '../config/site';
 import { localeMeta, t } from '../i18n/current';
-import { getLockedMessages } from '../i18n/react';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { commentOptions } from '../lib/comments';
+import { isProtected } from '../lib/content/access';
 import { formatContentDate, formatDisplayDate, weekdayLabel, zonedParts } from '../lib/content/date';
 import { estimateReadingTime, getDescription } from '../lib/content/description';
-import { encryptContent } from '../lib/content/encrypt';
 import { getAllEntries, getEntryByUrl, isIndexable, taxonomyHref } from '../lib/content/entries';
+import { hasCapBlocks } from '../lib/content/public-markdown';
 import { renderEntry } from '../lib/content/render';
 import { studioEditUrl } from '../lib/content/studio';
 import { getEntryTitle } from '../lib/content/title';
@@ -35,7 +35,7 @@ if (!entry) throw new Error(`找不到内容：${url}`);
 const kind = entry.collection === 'post' ? 'post' : 'daily';
 const isPost = kind === 'post';
 const post = isPost ? (entry as PostEntry) : undefined;
-const isLocked = Boolean(entry.data.password);
+const isLocked = isProtected(entry);
 const title = getEntryTitle(entry, 'detail');
 const hasTitle = entry.data.title.trim().length > 0;
 const description = getDescription(entry, siteConfig.labels.diary);
@@ -50,14 +50,9 @@ const tags = post?.data.tags ?? [];
 const keywords = post?.data.keywords ?? [];
 const section = post?.data.categories[0];
 const rendered = await renderEntry(entry);
-const headings = rendered.headings;
+const hasBlocks = !isLocked && hasCapBlocks(entry);
+const headings = isLocked || hasBlocks ? [] : rendered.headings;
 const endLabel = t('detail.end', { date: formatContentDate(entry.data.date, siteConfig.timezone, 'yyyy.MM') });
-const lockedMessages = getLockedMessages(siteConfig.lang, kind, siteConfig.labels.diary);
-const payload =
-  isLocked && entry.data.password && rendered.format === 'md'
-    ? encryptContent(rendered.html, entry.data.password, entry.filePath)
-    : undefined;
-
 const published = entry.data.date.toISOString();
 const modified = (entry.data.updated ?? entry.data.date).toISOString();
 
@@ -110,7 +105,7 @@ const articleLd = isLocked
 >
   <section class="a-view" data-view="detail" aria-labelledby="a-article-title">
     <div class="a-wrap">
-      <div class:list={['a-detail', { 'is-locked': isLocked }]}>
+      <div class:list={['a-detail', { 'is-locked': isLocked }]} data-cap-blocks={hasBlocks || undefined}>
         <aside class="a-detail-rail" aria-hidden="true">
           <p class="a-dr-year">{railParts.year}</p>
           <p class="a-dr-day">{railParts.day}</p>
@@ -139,7 +134,7 @@ const articleLd = isLocked
                 <span>
                   <a class="a-meta-type" href={listingHref}>{typeLabel}</a>
                 </span>
-                {isLocked && <span class="a-locked-type">{t('detail.lockedType', { type: typeLabel })}</span>}
+                {entry.data.password && <span class="a-locked-type">{t('detail.lockedType', { type: typeLabel })}</span>}
                 {isPost && tags.length > 0 && (
                   <span class="a-meta-tags">
                     {tags.map((tag, index) => (
@@ -174,58 +169,58 @@ const articleLd = isLocked
 
             {!isLocked && (
               <>
-                <Toc headings={headings} variant="mobile" />
+                <Toc headings={headings} variant="mobile" force={hasBlocks} />
                 <div class="a-prose" data-article-body>
-                  <RenderedBody rendered={rendered} />
+                  <RenderedBody entry={entry} rendered={rendered} />
                 </div>
               </>
             )}
           </div>
 
-          {isLocked ? (
-            <>
-              <Toc headings={[]} variant="mobile" force />
-              <LockedContent
-                client:load
-                payload={payload!}
-                kind={entry.collection}
-                messages={lockedMessages}
-                comments={commentOptions(entry.data.comments)}
-                endLabel={endLabel}
-              />
-            </>
-          ) : (
-            <>
-              <div class="a-endmark" aria-hidden="true">
-                <span class="a-endmark-rule" />
-                <svg
-                  class="a-endmark-art"
-                  viewBox="0 0 74 46"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.6"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  focusable="false"
-                >
-                  <path d="M7 38h60" />
-                  <path d="M13 24l24-17 24 17" />
-                  <path d="M20 24v14h12v-7h8v7h13V24" />
-                  <path
-                    class="a-ill-accent"
-                    d="M55 10c-1.2-.9-4.2-3-4.2-5.4a2.4 2.4 0 0 1 4.2-1.6 2.4 2.4 0 0 1 4.2 1.6c0 2.4-3 4.5-4.2 5.4z"
-                  />
-                </svg>
-                <span class="a-endmark-text">{endLabel}</span>
-                <span class="a-endmark-rule" />
-              </div>
+          {isLocked && <Toc headings={[]} variant="mobile" force />}
+          <CapGate entry={entry} mode="detail">
+            {entry.data.password ? (
+              <PasswordGate entry={entry} endLabel={endLabel}>
+                <RenderedBody entry={entry} rendered={rendered} />
+              </PasswordGate>
+            ) : (
+              <>
+                {entry.data.cap && (
+                  <div class="a-prose" data-article-body>
+                    <RenderedBody entry={entry} rendered={rendered} />
+                  </div>
+                )}
+                <div class="a-endmark" aria-hidden="true">
+                  <span class="a-endmark-rule" />
+                  <svg
+                    class="a-endmark-art"
+                    viewBox="0 0 74 46"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    focusable="false"
+                  >
+                    <path d="M7 38h60" />
+                    <path d="M13 24l24-17 24 17" />
+                    <path d="M20 24v14h12v-7h8v7h13V24" />
+                    <path
+                      class="a-ill-accent"
+                      d="M55 10c-1.2-.9-4.2-3-4.2-5.4a2.4 2.4 0 0 1 4.2-1.6 2.4 2.4 0 0 1 4.2 1.6c0 2.4-3 4.5-4.2 5.4z"
+                    />
+                  </svg>
+                  <span class="a-endmark-text">{endLabel}</span>
+                  <span class="a-endmark-rule" />
+                </div>
 
-              <CommentsSection comments={entry.data.comments} />
-            </>
-          )}
+                <CommentsSection comments={entry.data.comments} />
+              </>
+            )}
+          </CapGate>
         </article>
 
-        <Toc headings={isLocked ? [] : headings} variant="desktop" force={isLocked} />
+        <Toc headings={headings} variant="desktop" force={isLocked || hasBlocks} />
       </div>
     </div>
   </section>

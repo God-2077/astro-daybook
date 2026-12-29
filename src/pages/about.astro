@@ -1,6 +1,7 @@
 ---
 import { getEntry, render } from 'astro:content';
 import CommentsSection from '../components/comments/CommentsSection.astro';
+import CapBlocks from '../components/content/CapBlocks.astro';
 import { siteConfig } from '../config/site';
 import { t } from '../i18n/current';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -88,7 +89,7 @@ const { Content } = await render(aboutEntry);
             <path class="a-ill-accent" d="M27 9c-2 3-2 6 0 9M36 6c-2 3-2 6 0 9"></path>
           </svg>
 
-          <div class="a-about-body a-prose"><Content /></div>
+          <div class="a-about-body a-prose"><CapBlocks><Content /></CapBlocks></div>
         </div>
       </div>
 

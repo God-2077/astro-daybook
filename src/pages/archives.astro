@@ -3,6 +3,7 @@ import PageHead from '../components/common/PageHead.astro';
 import { siteConfig } from '../config/site';
 import { t, tCount } from '../i18n/current';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { isProtected } from '../lib/content/access';
 import { formatContentDate, formatMonthDay, zonedParts } from '../lib/content/date';
 import { entriesForSurface } from '../lib/content/entries';
 import { getEntryTitle } from '../lib/content/title';
@@ -42,7 +43,7 @@ function toItems(entries: AnyEntry[]): ArcItem[] {
           entry.collection === 'post'
             ? (entry.data.categories[0] ?? t('archive.articles'))
             : (entry.data.category ?? diaryLabel),
-        locked: Boolean(entry.data.password),
+        locked: isProtected(entry),
       };
     });
 }

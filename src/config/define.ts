@@ -193,6 +193,14 @@ function validateSite(input: SiteConfig, file: string): void {
   }
   if (url.search || url.hash) fail(file, 'url', 'url 不能包含查询参数或 hash');
 
+  if (input.cap) {
+    const { baseUrl } = input.cap;
+    const endpoint = URL.parse(baseUrl);
+    if (!endpoint || !/^https?:\/\//i.test(baseUrl) || endpoint.username || endpoint.password || /[?#\\]/.test(baseUrl)) {
+      fail(file, 'cap.baseUrl', '请填写不含凭据、查询参数和片段的 HTTP(S) 地址');
+    }
+  }
+
   if (input.studio.enabled) {
     const studio = URL.parse(input.studio.url);
     if (
@@ -363,6 +371,7 @@ function resolveSite(parsed: SiteConfigInput, file: string): SiteConfig {
         pageSize: parsed.comments?.artalk?.pageSize ?? DEFAULT_COMMENTS.artalk.pageSize,
       },
     },
+    cap: parsed.cap ? { ...parsed.cap, baseUrl: `${parsed.cap.baseUrl.replace(/\/+$/, '')}/` } : null,
     studio: {
       enabled: parsed.studio?.enabled ?? DEFAULT_STUDIO.enabled,
       url: parsed.studio?.url ?? DEFAULT_STUDIO.url,

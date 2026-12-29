@@ -223,6 +223,14 @@ assert.match(
 assert.doesNotMatch(feedHtml, /a-day-ym/, '日期栏不应再渲染额外的年月行');
 assert.match(feedHtml, /href="\/daily\/2026-10-20-redesign"/, '首页（含分页）应包含 MDX 日记');
 assert.match(feedHtml, /把博客重新画一遍/, '首页（含分页）应渲染 MDX 日记标题');
+const lockedDiaries = [...feedHtml.matchAll(/<article class="[^"]*a-entry--locked[^"]*"[^>]*>[\s\S]*?<\/article>/g)];
+assert.ok(lockedDiaries.length > 0, '日记流应保留密码日记的入口');
+for (const [diary] of lockedDiaries) {
+  assert.match(diary, /加密日记/);
+  assert.match(diary, /解锁阅读/);
+  assert.doesNotMatch(diary, /<daybook-cap|<cap-widget|data-content|data-lock-form|ciphertext|LockedContent/);
+}
+assert.match(feedHtml, /一篇只给知道密码的人看的日记。/, '密码日记应使用手写摘要');
 
 const friends = read('friends/index.html');
 assert.match(friends, /rel="noopener"/, '外链应保留 noopener');
@@ -381,6 +389,14 @@ assert.ok(
 );
 
 const assets = readdirSync(path.join(dist, '_astro'));
+for (const asset of [/^cap\.min\..+\.js$/, /^cap_wasm_bg\..+\.wasm$/, /^hashwx\..+\.wasm$/, /^pako_inflate\.min\..+\.js$/]) {
+  assert.ok(
+    assets.some((name) => asset.test(name)),
+    `应从本地打包 Cap 依赖 ${asset}`,
+  );
+}
+assert.doesNotMatch(detail + locked, /<daybook-cap|<cap-widget/, '未开启 Cap 的普通文章和密码文章不挂载验证码');
+
 const galleryChunk = assets.find((name) => /^gallery\..+\.js$/.test(name));
 assert.ok(galleryChunk, '正文图片放大层应产出独立的 gallery 分块');
 const gallerySource = readFileSync(path.join(dist, '_astro', galleryChunk), 'utf8');

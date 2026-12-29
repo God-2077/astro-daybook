@@ -18,7 +18,7 @@ interface Props {
 
 interface FeedItem {
   entry: DailyEntry;
-  rendered: RenderedEntry;
+  rendered: RenderedEntry | null;
   time?: string;
 }
 
@@ -43,7 +43,8 @@ const rendered = await Promise.all(
   entries.map(async (entry) => {
     const parts = zonedParts(entry.data.date, siteConfig.timezone);
     const time = parts.hour || parts.minute ? `${pad(parts.hour)}:${pad(parts.minute)}` : undefined;
-    return { entry, rendered: await renderEntry(entry), parts, time };
+    // 密码日记只在详情页渲染正文，无论是否同时开启 Cap。
+    return { entry, rendered: entry.data.password ? null : await renderEntry(entry), parts, time };
   }),
 );
 

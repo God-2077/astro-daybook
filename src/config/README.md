@@ -10,7 +10,7 @@
 
 | 文件 | 职责 |
 | --- | --- |
-| [`site.ts`](./site.ts) | 站点主配置：标题、URL、作者与头像、构建语言、导航、内容称呼、分页、归档、无标题日记回退、RSS、评论、MDX 增强（Meting）、SEO、sitemap、robots、版权、备案、自定义 HTML 注入。是唯一带完整默认值合并的配置文件。 |
+| [`site.ts`](./site.ts) | 站点主配置：标题、URL、作者与头像、构建语言、导航、内容称呼、分页、归档、无标题日记回退、RSS、评论、Cap 验证、MDX 增强（Meting）、SEO、sitemap、robots、版权、备案、自定义 HTML 注入。是唯一带完整默认值合并的配置文件。 |
 | [`links.ts`](./links.ts) | 友链页配置：分组与组内友链。 |
 | [`define.ts`](./define.ts) | 解析入口与语义校验：`defineSiteConfig` / `defineLinksConfig`，以及 `isCommentsRendered`、`isSupportedCommentProvider`。 |
 | [`defaults.ts`](./defaults.ts) | 默认值：`LOCALE_DEFAULTS`（四语言的 `home` / `labels` / `nav` / `footerNav`）与 `defaultHome` / `defaultLabels` / `defaultNav` / `defaultFooterNav`、`DEFAULT_ARCHIVE`、`DEFAULT_DAILY_TITLE_FALLBACK`、`DEFAULT_RSS`、`DEFAULT_COMMENTS`、`DEFAULT_INJECT`、`DEFAULT_MDX`、`DEFAULT_THEME` 等；受支持的评论 provider 白名单 `SUPPORTED_COMMENT_PROVIDERS` 也在这里。 |
@@ -57,6 +57,7 @@ links.ts ──defineLinksConfig()──▶ parse ──▶ resolve（groups 必
 | 导航内链是否有对应路由 | 内容层 `entries.ts` | `[daybook:project]` | `导航链接 /missing（示例）没有对应路由` |
 | 分类/标签名能否生成 URL | 内容层 `entries.ts` | `[daybook:content]` | 名称含 `/`、`?`、`#` |
 | 内容 URL、permalink、独立页面路由冲突 | 内容层 `entries.ts` / `pages.ts` | `[daybook:content]` | 与固定路由或另一篇内容相同 |
+| 内容启用 `cap: true` 或 `:::cap` 但未配置站点 `cap` | 内容层 | `[daybook:content]` | 填写 [Cap 服务地址和公开 Site Key](../../docs/configuration.md#cap-人机验证) |
 | `about.mdx` 缺失、MDX + `password` | 内容层 | `[daybook:content]` | 见 [写作指引](../../docs/writing.md) |
 | Markdown 指令形态、属性、ID 白名单 | `src/lib/markdown-*.ts` | `[daybook:markdown]` | 见 [Markdown 增强](../../docs/markdown.md) |
 
@@ -232,7 +233,7 @@ comments: {
 - `provider` 不受支持时：`validateSite()` 输出一条 `[daybook:config]` 开头的 `console.warn`，页面隐藏评论区，**不会**中断构建。
 - 服务端地址为空时：评论区照常渲染并尝试初始化对应系统，组件不检查、不拦截空值；缺少配置的提示由评论系统自己给出。
 - 三个 SDK 都固定为本地依赖（`twikoo`、`@waline/client`、`artalk`），`Comments.tsx` 按 provider 懒加载，厂商 CSS 随评论岛内联，不依赖第三方 CDN，站内跳转后样式不会丢失。
-- 单篇内容仍可用 frontmatter `comments: false` 关闭；密码保护内容解锁后才加载评论。
+- 单篇内容仍可用 frontmatter `comments: false` 关闭；密码或整篇 Cap 保护的内容解锁后才加载评论。
 - 本地测试 Artalk demo（`https://artalk.qwqaq.com`）时需经本地反向代理转发，做法见 [`docs/configuration.md`](../../docs/configuration.md#评论)。
 
 ## 常见错误（ConfigError）

@@ -378,3 +378,71 @@ a:focus-visible {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+/* Cap 贴着正文左缘显示，验证码加载前预留相同高度。 */
+.a-cap {
+  display: block;
+  margin-top: 8px;
+}
+
+.a-cap--detail {
+  max-width: 34em;
+  margin: 24px 0 32px;
+  padding: 24px 0;
+  border-block: 1px solid hsl(var(--border));
+}
+
+.a-cap--block {
+  margin-block: 1em;
+}
+
+.a-cap-note {
+  font-size: 15px;
+  color: hsl(var(--muted-foreground));
+}
+
+.a-cap-mount {
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  color: hsl(var(--muted-foreground));
+  font-size: 14px;
+}
+
+.a-cap p + .a-cap-mount {
+  margin-top: 12px;
+}
+
+.a-cap cap-widget {
+  --cap-background: hsl(var(--background));
+  --cap-color: hsl(var(--foreground));
+  --cap-border-color: hsl(var(--border));
+  --cap-border-radius: 0px;
+  --cap-checkbox-border-radius: 0px;
+  --cap-checkbox-size: 22px;
+  --cap-widget-width: 260px;
+  --cap-widget-height: 56px;
+  --cap-font: var(--font-sans);
+  --cap-font-size: 14px;
+  --cap-focus-ring: hsl(var(--rose));
+  --cap-spinner-color: hsl(var(--rose));
+  --cap-spinner-background-color: hsl(var(--muted));
+  --cap-troubleshoot-color: hsl(var(--rose));
+  line-height: 1;
+}
+
+.a-entry--cap:not(.is-unlocked) .a-fold-toggle,
+.a-detail :is(.a-toc, .a-toc-m):has(ol:empty) {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-cap-open].is-unlocked :is(.a-entry-text, .a-prose) {
+    animation: a-cap-reveal 200ms var(--ease);
+  }
+
+  @keyframes a-cap-reveal {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}

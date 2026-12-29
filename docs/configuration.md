@@ -8,7 +8,7 @@
 
 | 文件 | 管什么 |
 | --- | --- |
-| [`src/config/site.ts`](../src/config/site.ts) | 站点身份（标题、URL、作者、头像）、导航、分页、RSS、评论、SEO、sitemap、robots、HTML 注入与 MDX 增强 |
+| [`src/config/site.ts`](../src/config/site.ts) | 站点身份（标题、URL、作者、头像）、导航、分页、RSS、评论、Cap 验证、SEO、sitemap、robots、HTML 注入与 MDX 增强 |
 | [`src/config/links.ts`](../src/config/links.ts) | 友链页的分组与链接 |
 
 两个文件都通过 `defineSiteConfig()` / `defineLinksConfig()` 走同一条链路：
@@ -230,6 +230,22 @@ lightGallery 采用 GPLv3 / 商业双许可，授权 key 走环境变量 `PUBLIC
 
 警告的处理见[排错的「图片放大控制台警告」](./troubleshooting.md#图片放大控制台警告)。
 
+### Cap 人机验证
+
+在 `src/config/site.ts` 的站点配置中填写 Cap 服务地址和公开的 Site Key。使用独立内容仓库时，配置写在内容仓库的 `config/site.ts`。
+
+```ts
+cap: {
+  baseUrl: 'https://cap.example.com/',
+  siteKey: 'your_site_key',
+},
+```
+
+- `baseUrl` 是服务根地址，可带子路径，不含站点标识、凭据、查询参数或片段。浏览器会向 `<baseUrl>/<siteKey>/challenge` 和 `<baseUrl>/<siteKey>/redeem` 发请求。请只使用可信的服务，确保它允许博客域名跨域访问。
+- `siteKey` 为公开标识，严禁填写 Secret Key。站点保持静态部署，前端监听 Checkbox 的 `solve` 事件，不调用 `siteverify`。
+- 主题默认不配置 Cap。文章或日记的 [frontmatter](./writing.md#cap-人机验证) 可用 `cap: true` 开启整篇验证，也可以用 [`:::cap`](./markdown.md#局部-cap-验证) 保护局部内容。启用任一方式却未配置站点参数时，构建会报错。
+- [Cap Checkbox](https://trycap.dev/guide/widget) 脚本、两份 WASM 和旧浏览器用的解压脚本随站点本地打包。若托管平台配置了 CSP，请允许访问 Cap 服务、加载同站资源、使用 Blob Worker 和 WebAssembly，并核对官方文档中浏览器检测脚本的要求。
+
 ### 快速编辑 `studio`
 
 在当前模式的 `site.ts` 中配置已部署且支持 `#/edit` 的 Astro Blog Studio。先在 Studio 中添加目标仓库，确认其分支与站点内容一致。
@@ -277,7 +293,7 @@ studio: {
 | `rss.fullText` | `boolean` | `false` | `false` 输出摘要；`true` 输出渲染后的正文 HTML |
 | `rss.limit` | `number` | `20` | 单份 feed 最多条目数，范围 1..200 |
 
-- 草稿与 `hideFrom: [rss]` 的内容始终排除；密码内容只输出标题与 `description`，正文为固定提示。
+- 草稿与 `hideFrom: [rss]` 的内容始终排除；密码或整篇 Cap 保护的内容只输出标题与 `description`，正文为固定提示。局部验证块会从摘要和全文 RSS 中移除。
 - feed 按时间倒序，`pin` 不参与排序：置顶不会把旧内容顶到 feed 头部。
 - `fullText: true` 只对 `.md` 内容生效；MDX 会回退摘要并输出一次 `[daybook:feed]` 警告。
 - 相对链接会转成绝对链接，时间使用 `timezone`，`<language>` 跟随 `lang`。
@@ -290,13 +306,13 @@ studio: {
 | `seo.twitterCard` | `string` | `'summary_large_image'` | 写入 `<meta name="twitter:card">` |
 | `seo.locale` | `string` | 跟随 `lang` | `og:locale`；显式配置时优先 |
 | `sitemap.enabled` | `boolean` | `true` | 是否输出 `sitemap.xml`；关闭后该地址返回 404 文案 |
-| `sitemap.includeProtected` | `boolean` | `false` | 是否把密码保护页面纳入 sitemap |
+| `sitemap.includeProtected` | `boolean` | `false` | 是否把密码或整篇 Cap 保护页面纳入 sitemap |
 | `robots.enabled` | `boolean` | `true` | 是否输出 `robots.txt`；关闭后该地址返回 404 文案 |
 | `robots.disallow` | `string[]` | `[]` | 追加到 `Disallow` 的路径，每项以 `/` 开头 |
 
 - 默认 OG 图由 `pnpm og` 生成到主题 `public/og-default.png`；内容模式用 `pnpm og:content` 生成到 `<内容根>/public/og-default.png`。生成后把图片提交到对应仓库。
-- sitemap 收录固定页、分页、内容 URL、分类/标签页与独立页面；草稿、`hideFrom: [sitemap]` 与密码页（除非 `includeProtected: true`）排除。
-- robots.txt 始终输出 `Allow: /`，并把所有密码页 URL 自动追加到 `Disallow`，末尾输出 `Sitemap:` 行。
+- sitemap 收录固定页、分页、内容 URL、分类/标签页与独立页面；草稿、`hideFrom: [sitemap]` 与密码或整篇 Cap 保护页（除非 `includeProtected: true`）排除。
+- robots.txt 始终输出 `Allow: /`，并把所有密码或整篇 Cap 保护页 URL 自动追加到 `Disallow`，末尾输出 `Sitemap:` 行。
 - 关闭 feed / sitemap / robots 开关不会让路由消失：对应地址仍会写出一个 404 文案文件，只是不再是正常内容。
 - 构建产物与宿主平台的对应关系见[部署](./deployment.md)。
 
@@ -322,7 +338,7 @@ taxonomy: {
 搜索索引不通过 `site.ts` 配置，由构建生成：
 
 - `pnpm build` 的 `postbuild` 运行 `pagefind --site dist`，索引输出到 `dist/pagefind/`；`pnpm build:content` 在构建命令里显式调用 pagefind。直接 `astro build` 不会生成索引。
-- 只有详情页与独立页面带 `data-pagefind-body`；草稿与 `hideFrom: [search]` 的内容不索引；密码内容只索引标题与 `description`，密文正文不进索引。
+- 只有详情页与独立页面带 `data-pagefind-body`；草稿与 `hideFrom: [search]` 的内容不索引；密码或整篇 Cap 保护的内容只索引标题与公开摘要。局部验证块不进索引，其余公开段落照常索引。
 - `pagefind.yml` 的 `exclude_selectors` 排除 KaTeX、搜索面板、TOC、评论与分页等区域。
 - 开发服务器没有索引，本地验证搜索要 `pnpm build` 后运行 `pnpm preview`。
 
@@ -357,7 +373,7 @@ comments: {
 
 - 三个 SDK 都是本地依赖（`twikoo`、`@waline/client`、`artalk`），按 `provider` 懒加载，厂商 CSS 随评论岛内联。
 - 服务端地址为空时评论区仍会渲染骨架并尝试初始化，组件不拦截空值；缺少配置的提示由评论系统自己给出。
-- 单篇内容可以用 frontmatter `comments: false` 关闭；密码内容解锁后才加载评论。frontmatter 写法见[写作](./writing.md)。
+- 单篇内容可以用 frontmatter `comments: false` 关闭；密码或整篇 Cap 保护的内容解锁后才加载评论。frontmatter 写法见[写作](./writing.md)。
 - 仓库示例 `site.ts` 里 `comments.enabled: false`；要显示评论，先改成 `true` 并填写所选后端的配置。
 - 本地联调 Artalk 的示例地址 `https://artalk.qwqaq.com` 时，如果它没有返回 CORS 头：先在本机起一个反向代理把该地址同源转发，再把 `artalk.server` 临时改成代理地址（如 `http://127.0.0.1:8080`）。这只用于联调，不要写进线上配置。
 
@@ -444,8 +460,9 @@ export const linksConfig = defineLinksConfig({
 
 ## 安全边界
 
+- **Cap 适合减少简单抓取。** 正文经 Base64 编码随静态页面分发，日记流包含可原地验证的编码数据。带密码的日记只在详情页下发密文。直接解码或模拟前端事件仍可读到仅启用 Cap 的正文。请勿用它保护敏感信息。正文图片等静态资源的直链仍然公开。
 - **密码保护是静态分发下的轻量遮挡，不是服务端鉴权。** 正文在构建期用 AES-256-GCM 加密（PBKDF2-SHA256、150000 次迭代），密文随 HTML 公开；有能力的人可以离线暴力尝试。真正敏感的内容不要放进来。
-- 密码内容的详情页输出 `noindex, nofollow`，默认不进 sitemap（`sitemap.includeProtected` 可打开）；Pagefind 只索引标题与 `description`。解锁状态不写入存储，刷新页面会重新上锁。
+- 密码或整篇 Cap 保护的详情页输出 `noindex, nofollow`，默认不进 sitemap（`sitemap.includeProtected` 可打开）；Pagefind 只索引标题与 `description`。解锁状态不写入存储，刷新页面会重新上锁。
 - MDX 内容不支持 `password`，写错会在构建期报错。可见性、草稿与密码的完整规则见[写作](./writing.md)。
 - `inject.headEnd` / `inject.bodyEnd` 按原样写入页面，不做转义或清洗；只放站点所有者自己维护的可信 HTML。
 - 不要把密钥写进 `src/config/site.ts`：客户端可见的值只走 `PUBLIC_` 前缀的环境变量（当前只有 `PUBLIC_LIGHTGALLERY_LICENSE_KEY`）。`.env` 已被忽略，不要提交。
