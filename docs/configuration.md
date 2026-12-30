@@ -244,6 +244,8 @@ cap: {
 - `baseUrl` 是服务根地址，可带子路径，不含站点标识、凭据、查询参数或片段。浏览器会向 `<baseUrl>/<siteKey>/challenge` 和 `<baseUrl>/<siteKey>/redeem` 发请求。请只使用可信的服务，确保它允许博客域名跨域访问。
 - `siteKey` 为公开标识，严禁填写 Secret Key。站点保持静态部署，前端监听 Checkbox 的 `solve` 事件，不调用 `siteverify`。
 - 主题默认不配置 Cap。文章或日记的 [frontmatter](./writing.md#cap-人机验证) 可用 `cap: true` 开启整篇验证，也可以用 [`:::cap`](./markdown.md#局部-cap-验证) 保护局部内容。启用任一方式却未配置站点参数时，构建会报错。
+- 有验证入口的页面在前台加载时就会预取挑战，无需滚动到复选框。官方 Widget 会在鼠标、触摸或键盘活动后按自身策略提前求解。多个入口共用同一个 Widget 和进度，读者勾选任意一处并通过验证后，当前页的 Cap 内容一起解锁。密码仍需单独输入。
+- 未通过验证时切到后台会停止预热和正在进行的验证，返回前台后重新预取。换页或刷新后需要重新验证。普通页面不会请求 Cap 脚本、WASM 或挑战。
 - [Cap Checkbox](https://trycap.dev/guide/widget) 脚本、两份 WASM 和旧浏览器用的解压脚本随站点本地打包。若托管平台配置了 CSP，请允许访问 Cap 服务、加载同站资源、使用 Blob Worker 和 WebAssembly，并核对官方文档中浏览器检测脚本的要求。
 
 ### 快速编辑 `studio`

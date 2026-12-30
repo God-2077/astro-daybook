@@ -19,7 +19,6 @@ const label = mode === 'detail' ? t('cap.initial') : t('cap.inline');
 {payload && config ? (
   <daybook-cap
     class:list={['a-cap', { 'a-cap--detail': mode === 'detail', 'a-cap--block': mode === 'block' }]}
-    data-endpoint={`${config.baseUrl}${config.siteKey}/`}
     data-password={entry?.data.password ? '' : undefined}
     data-pagefind-ignore
   >
@@ -31,7 +30,7 @@ const label = mode === 'detail' ? t('cap.initial') : t('cap.inline');
     </div>
     <template data-widget>
       <cap-widget
-        data-cap-worker-count={mode === 'detail' ? undefined : '2'}
+        data-cap-api-endpoint={`${config.baseUrl}${config.siteKey}/`}
         data-cap-lang={localeMeta.htmlLang}
         data-cap-i18n-initial-state={label}
         data-cap-i18n-verify-aria-label={label}

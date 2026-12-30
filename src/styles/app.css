@@ -431,6 +431,65 @@ a:focus-visible {
   line-height: 1;
 }
 
+/* 同页其他位置只显示与 Checkbox 尺寸一致的入口。 */
+.a-cap-proxy {
+  position: relative;
+  width: 260px;
+  max-width: 100%;
+  margin-bottom: 2px;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font: 500 14px/1 var(--font-sans);
+}
+
+.a-cap-proxy button {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  width: 100%;
+  height: 56px;
+  padding: 14px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 0;
+  background: transparent;
+  text-align: start;
+}
+
+.a-cap-proxy button:focus-visible {
+  outline-color: hsl(var(--rose));
+}
+
+.a-cap-proxy button[aria-disabled="true"] { cursor: default; }
+
+.a-cap-proxy svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: hsl(var(--rose));
+}
+
+.a-cap-proxy [data-state="idle"] svg {
+  border: 1px solid hsl(var(--muted-foreground) / .6);
+}
+
+.a-cap-proxy button:not([data-state="verifying"]) circle,
+.a-cap-proxy button:not([data-state="solved"]) path:first-of-type,
+.a-cap-proxy button:not([data-state="error"]) path:last-of-type {
+  display: none;
+}
+
+.a-cap-proxy circle:first-child { color: hsl(var(--muted)); }
+.a-cap-proxy circle:last-of-type { transform: rotate(-90deg); transform-origin: center; }
+
+.a-cap .a-cap-proxy a {
+  position: absolute;
+  right: 7px;
+  bottom: 5px;
+  font: 12px/1 system-ui, sans-serif;
+  color: hsl(var(--muted-foreground));
+  text-decoration: underline;
+}
+
 .a-entry--cap:not(.is-unlocked) .a-fold-toggle,
 .a-detail :is(.a-toc, .a-toc-m):has(ol:empty) {
   display: none;

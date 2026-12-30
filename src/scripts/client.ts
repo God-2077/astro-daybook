@@ -582,15 +582,31 @@ function changeStudio(event: Event): void {
   }
 }
 
+let capSession: AbortController | undefined;
+
+function disposeCap(): void {
+  capSession?.abort();
+  capSession = undefined;
+}
+
 function setupCap(): void {
-  if (document.querySelector('daybook-cap')) {
-    void import('./cap').catch(() => {
-      for (const button of document.querySelectorAll<HTMLButtonElement>('daybook-cap .a-cap-mount button')) {
+  const page = document.querySelector('daybook-cap')?.closest<HTMLElement>('.a-view');
+  if (!page || document.hidden) {
+    disposeCap();
+    return;
+  }
+  if (capSession) return;
+  capSession = new AbortController();
+  const { signal } = capSession;
+  void import('./cap')
+    .then(({ mountCap }) => mountCap(page, signal))
+    .catch(() => {
+      if (signal.aborted || !page.isConnected) return;
+      for (const button of page.querySelectorAll<HTMLButtonElement>('daybook-cap .a-cap-mount > button')) {
         button.hidden = false;
         button.onclick = () => location.reload();
       }
     });
-  }
 }
 
 function initPage(): void {
@@ -732,7 +748,10 @@ function boot(): void {
     document.addEventListener('keydown', onKey);
     document.addEventListener('astro:before-preparation', startNavigation);
     document.addEventListener('astro:after-preparation', () => progressNavigation(86));
+    document.addEventListener('astro:before-swap', disposeCap);
     document.addEventListener('astro:before-swap', prepareNextDocument);
+    document.addEventListener('visibilitychange', setupCap);
+    window.addEventListener('pagehide', disposeCap);
     document.addEventListener('astro:after-swap', () => {
       progressNavigation(96);
       // ClientRouter 换页会以服务端 HTML 覆盖 <html>，运行时切到深色的 class 会丢失，
@@ -748,6 +767,7 @@ function boot(): void {
       if (event.persisted) {
         resetNavigation();
         if (document.querySelector('[data-cap-open]')) location.reload();
+        else setupCap();
       }
     });
     document.addEventListener('daybook:content-unlocked', () => {
