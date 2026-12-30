@@ -2,10 +2,12 @@ import { getCollection } from 'astro:content';
 import { siteConfig } from '../../config/site';
 import type { AnyEntry, ContentCollection, DailyData, DailyEntry, HideFrom, PostData, PostEntry } from '../../types/content';
 import { ContentError, ProjectError } from '../errors';
+import { isProtected } from './access';
 import { parseContentDate } from './date';
 import { contentFormat } from './format';
 import { pageUrl } from './page-url';
 import { contentBase, relativePathForCollection } from './paths';
+import { hasCapBlocks } from './public-markdown';
 import { readRawFrontmatter } from './raw';
 
 export const RESERVED_PREFIXES = ['/page/', '/posts/page/', '/categories/', '/tags/'];
@@ -115,6 +117,7 @@ function resolveCommon(
     permalink,
     draft: source.data.draft === true,
     pin: source.data.pin === true,
+    cap: source.data.cap === true,
     password: typeof source.data.password === 'string' ? source.data.password : undefined,
     hideFrom,
     comments: source.data.comments !== false,
@@ -227,7 +230,7 @@ export function isIndexable(entry: AnyEntry): boolean {
 export function isInSitemap(entry: AnyEntry): boolean {
   if (entry.data.draft) return false;
   if (entry.data.hideFrom.includes('sitemap')) return false;
-  if (entry.data.password && !siteConfig.sitemap.includeProtected) return false;
+  if (isProtected(entry) && !siteConfig.sitemap.includeProtected) return false;
   return true;
 }
 
@@ -286,6 +289,9 @@ async function validateEntries(entries: AnyEntry[]): Promise<void> {
   const byLowerTaxonomy = new Map<string, string>();
 
   for (const entry of entries) {
+    if (!siteConfig.cap && (entry.data.cap || hasCapBlocks(entry))) {
+      throw new ContentError(entry.filePath, '使用 cap: true 或 :::cap 需要在站点配置中填写 cap.baseUrl 和 cap.siteKey');
+    }
     if (entry.format === 'mdx' && entry.data.password) {
       throw new ContentError(
         entry.filePath,

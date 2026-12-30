@@ -18,6 +18,7 @@ export type {
   BottomNavConfig,
   BottomNavConfigInput,
   BottomNavItem,
+  CapConfig,
   CommentsConfig,
   CopyrightConfig,
   DailyTitleFallbackConfig,

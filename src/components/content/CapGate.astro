@@ -1,0 +1,49 @@
+---
+import { siteConfig } from '../../config/site';
+import { localeMeta, t } from '../../i18n/current';
+import { encodeCapContent } from '../../lib/content/cap';
+import type { AnyEntry } from '../../types/content';
+
+type Props = { entry: AnyEntry; mode: 'inline' | 'detail' } | { entry?: never; mode: 'block' };
+
+const { entry, mode } = Astro.props;
+const inline = mode === 'inline';
+const config = siteConfig.cap;
+const enabled = mode === 'block' || entry?.data.cap;
+if (enabled && !config) throw new Error('请在站点配置中填写 cap.baseUrl 和 cap.siteKey');
+const payload = enabled ? encodeCapContent(await Astro.slots.render('default')) : null;
+const label = mode === 'detail' ? t('cap.initial') : t('cap.inline');
+---
+
+{payload?.shared && <Fragment set:html={payload.shared} />}
+{payload && config ? (
+  <daybook-cap
+    class:list={['a-cap', { 'a-cap--detail': mode === 'detail', 'a-cap--block': mode === 'block' }]}
+    data-password={entry?.data.password ? '' : undefined}
+    data-pagefind-ignore
+  >
+    {inline && entry?.data.description && <p class="a-entry-text">{entry.data.description}</p>}
+    {mode === 'detail' && entry?.data.description && <p class="a-cap-note">{t('cap.note')}</p>}
+    <div class="a-cap-mount">
+      <noscript>{t('cap.noJs')}</noscript>
+      <button class="a-btn-quiet" type="button" hidden>{t('cap.loadError')}</button>
+    </div>
+    <template data-widget>
+      <cap-widget
+        data-cap-api-endpoint={`${config.baseUrl}${config.siteKey}/`}
+        data-cap-lang={localeMeta.htmlLang}
+        data-cap-i18n-initial-state={label}
+        data-cap-i18n-verify-aria-label={label}
+        data-cap-i18n-verifying-aria-label={t('cap.verifying')}
+        data-cap-i18n-verified-aria-label={t('cap.solved')}
+        data-cap-i18n-error-aria-label={t('cap.failed')}
+        data-cap-i18n-verifying-label={t('cap.verifying')}
+        data-cap-i18n-solved-label={t('cap.solved')}
+        data-cap-i18n-error-label={t('cap.failed')}
+        data-cap-i18n-offline-label={t('cap.offline')}
+        data-cap-i18n-retry-label={t('cap.retry')}
+      ></cap-widget>
+    </template>
+    <template data-content>{payload.encoded}</template>
+  </daybook-cap>
+) : <slot />}

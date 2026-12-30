@@ -1,5 +1,6 @@
 ---
 import { render } from 'astro:content';
+import CapBlocks from '../components/content/CapBlocks.astro';
 import PageLayout from '../layouts/PageLayout.astro';
 import type { PageEntry } from '../lib/content/pages';
 import { getPageEntries, pageUrl } from '../lib/content/pages';
@@ -45,5 +46,5 @@ const { Content } = await render(page);
   comments={page.data.comments}
   sourceFile={page.filePath}
 >
-  <Content />
+  <CapBlocks><Content /></CapBlocks>
 </PageLayout>

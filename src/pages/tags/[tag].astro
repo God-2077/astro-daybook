@@ -4,6 +4,7 @@ import PageHead from '../../components/common/PageHead.astro';
 import { siteConfig } from '../../config/site';
 import { t, tCount } from '../../i18n/current';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { isProtected } from '../../lib/content/access';
 import { formatContentDate, formatDisplayDate } from '../../lib/content/date';
 import { collectTaxonomy, entriesForSurface, taxonomySlug } from '../../lib/content/entries';
 
@@ -54,7 +55,7 @@ const count = entries.length;
                 </time>
                 <span class="a-detail-list-title">
                   {entry.data.title}
-                  {entry.data.password && (
+                  {isProtected(entry) && (
                     <svg class="a-lock-inline" aria-hidden="true" focusable="false"><use href="#i-lock" /></svg>
                   )}
                 </span>

@@ -23,6 +23,7 @@ const base = {
   permalink: z.string().optional(),
   draft: z.boolean().default(false),
   pin: z.boolean().default(false),
+  cap: z.boolean().default(false),
   password: z.string().min(1, 'password 不能为空').optional(),
   hideFrom: z.array(z.enum(HIDE_FROM)).optional(),
   comments: z.boolean().default(true),

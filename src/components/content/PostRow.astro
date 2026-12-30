@@ -1,6 +1,7 @@
 ---
 import { siteConfig } from '../../config/site';
 import { t } from '../../i18n/current';
+import { isProtected } from '../../lib/content/access';
 import { formatDisplayDate } from '../../lib/content/date';
 import { estimateReadingTime, getDescription } from '../../lib/content/description';
 import type { PostEntry } from '../../types/content';
@@ -12,8 +13,15 @@ interface Props {
 }
 
 const { entry, index } = Astro.props;
-const locked = Boolean(entry.data.password);
+const locked = isProtected(entry);
 const draft = entry.data.draft && import.meta.env.DEV;
+const status = entry.data.cap
+  ? t('cap.label')
+  : locked
+    ? t('content.lockedPost')
+    : entry.data.pin
+      ? t('content.pinnedPost')
+      : t('common.draft');
 const minutes = estimateReadingTime(entry.body, entry.format);
 ---
 
@@ -22,7 +30,7 @@ const minutes = estimateReadingTime(entry.body, entry.format);
     (entry.data.pin || locked || draft) && (
       <span class="a-pin">
         <Icon name={locked ? 'i-lock' : entry.data.pin ? 'i-pin' : 'i-file'} className="a-ico" />
-        {locked ? t('content.lockedPost') : entry.data.pin ? t('content.pinnedPost') : t('common.draft')}
+        {status}
       </span>
     )
   }

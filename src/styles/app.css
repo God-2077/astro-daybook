@@ -378,3 +378,130 @@ a:focus-visible {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+/* Cap 贴着正文左缘显示，验证码加载前预留相同高度。 */
+.a-cap {
+  display: block;
+  margin-top: 8px;
+}
+
+.a-cap--detail {
+  max-width: 34em;
+  margin: 24px 0 32px;
+  padding: 24px 0;
+  border-block: 1px solid hsl(var(--border));
+}
+
+.a-cap--block {
+  margin-block: 1em;
+}
+
+.a-cap-note {
+  font-size: 15px;
+  color: hsl(var(--muted-foreground));
+}
+
+.a-cap-mount {
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  color: hsl(var(--muted-foreground));
+  font-size: 14px;
+}
+
+.a-cap p + .a-cap-mount {
+  margin-top: 12px;
+}
+
+.a-cap cap-widget {
+  --cap-background: hsl(var(--background));
+  --cap-color: hsl(var(--foreground));
+  --cap-border-color: hsl(var(--border));
+  --cap-border-radius: 0px;
+  --cap-checkbox-border-radius: 0px;
+  --cap-checkbox-size: 22px;
+  --cap-widget-width: 260px;
+  --cap-widget-height: 56px;
+  --cap-font: var(--font-sans);
+  --cap-font-size: 14px;
+  --cap-focus-ring: hsl(var(--rose));
+  --cap-spinner-color: hsl(var(--rose));
+  --cap-spinner-background-color: hsl(var(--muted));
+  --cap-troubleshoot-color: hsl(var(--rose));
+  line-height: 1;
+}
+
+/* 同页其他位置只显示与 Checkbox 尺寸一致的入口。 */
+.a-cap-proxy {
+  position: relative;
+  width: 260px;
+  max-width: 100%;
+  margin-bottom: 2px;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font: 500 14px/1 var(--font-sans);
+}
+
+.a-cap-proxy button {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  width: 100%;
+  height: 56px;
+  padding: 14px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 0;
+  background: transparent;
+  text-align: start;
+}
+
+.a-cap-proxy button:focus-visible {
+  outline-color: hsl(var(--rose));
+}
+
+.a-cap-proxy button[aria-disabled="true"] { cursor: default; }
+
+.a-cap-proxy svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: hsl(var(--rose));
+}
+
+.a-cap-proxy [data-state="idle"] svg {
+  border: 1px solid hsl(var(--muted-foreground) / .6);
+}
+
+.a-cap-proxy button:not([data-state="verifying"]) circle,
+.a-cap-proxy button:not([data-state="solved"]) path:first-of-type,
+.a-cap-proxy button:not([data-state="error"]) path:last-of-type {
+  display: none;
+}
+
+.a-cap-proxy circle:first-child { color: hsl(var(--muted)); }
+.a-cap-proxy circle:last-of-type { transform: rotate(-90deg); transform-origin: center; }
+
+.a-cap .a-cap-proxy a {
+  position: absolute;
+  right: 7px;
+  bottom: 5px;
+  font: 12px/1 system-ui, sans-serif;
+  color: hsl(var(--muted-foreground));
+  text-decoration: underline;
+}
+
+.a-entry--cap:not(.is-unlocked) .a-fold-toggle,
+.a-detail :is(.a-toc, .a-toc-m):has(ol:empty) {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-cap-open].is-unlocked :is(.a-entry-text, .a-prose) {
+    animation: a-cap-reveal 200ms var(--ease);
+  }
+
+  @keyframes a-cap-reveal {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}

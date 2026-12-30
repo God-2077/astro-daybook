@@ -3,6 +3,7 @@ import { formatInTimeZone } from 'date-fns-tz';
 import { siteConfig } from '../config/site';
 import { localeMeta, t } from '../i18n/current';
 import type { AnyEntry } from '../types/content';
+import { isProtected } from './content/access';
 import { getDescription } from './content/description';
 import { getEntryTitle } from './content/title';
 import { absoluteUrl } from './site';
@@ -51,11 +52,12 @@ export function absoluteLinks(html: string): string {
 
 export function itemFromEntry(entry: AnyEntry, options: { html?: string; fullText: boolean; timeZone: string }): FeedItem {
   const link = absoluteUrl(entry.url);
-  const locked = Boolean(entry.data.password);
+  const locked = isProtected(entry);
   const kind = entry.collection === 'daily' ? siteConfig.labels.diary : t('content.post');
   const description = getDescription(entry, siteConfig.labels.diary);
-  const lockedBody =
-    entry.collection === 'daily'
+  const lockedBody = entry.data.cap
+    ? `<p>${t('cap.feed')}</p>`
+    : entry.collection === 'daily'
       ? `<p>${t('feed.lockedDaily', { diary: siteConfig.labels.diary })}</p>`
       : `<p>${t('feed.lockedPost')}</p>`;
   const content = locked ? lockedBody : options.fullText && options.html ? absoluteLinks(options.html) : undefined;
@@ -67,7 +69,6 @@ export function itemFromEntry(entry: AnyEntry, options: { html?: string; fullTex
     pubDate: rssDate(entry.data.date, options.timeZone),
     description: `${kind} · ${description}`,
     ...(content ? { content } : {}),
-    ...(locked ? { content: lockedBody } : {}),
   };
 }
 

@@ -203,7 +203,7 @@ const seoSchema = z.strictObject({
 const sitemapSchema = z.strictObject({
   /** 是否生成 `sitemap.xml`；默认 `true`。 */
   enabled: z.boolean().optional(),
-  /** 是否把密码保护页面纳入 sitemap；默认 `false`。 */
+  /** 是否把密码或 Cap 保护页面纳入 sitemap；默认 `false`。 */
   includeProtected: z.boolean().optional(),
 });
 
@@ -323,6 +323,15 @@ export const siteConfigSchema = z.strictObject({
   rss: rssSchema.optional(),
   /** 评论配置。 */
   comments: commentsSchema.optional(),
+  cap: z
+    .strictObject({
+      baseUrl: z.string().trim().min(1),
+      siteKey: z
+        .string()
+        .trim()
+        .regex(/^[a-zA-Z0-9_-]+$/, '请填写公开的 Cap Site Key'),
+    })
+    .optional(),
   studio: z
     .strictObject({
       enabled: z.boolean().optional(),

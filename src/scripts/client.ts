@@ -390,13 +390,9 @@ function setupToc(): void {
   };
 }
 
-/**
- * Locked pages render an empty TOC shell; build it after the article is decrypted.
- * The server-rendered TOC is left alone by checking for existing children.
- * TOC 只列 h2（与构建期 Toc.astro 的规则保持一致）。
- */
-function buildLockedToc(): void {
-  const prose = document.querySelector<HTMLElement>('.a-detail.is-locked .a-prose');
+/** 受保护的标题只在对应内容可见时加入目录。局部解锁后需要按正文顺序重建。 */
+function buildVisibleToc(): void {
+  const prose = document.querySelector<HTMLElement>('.a-detail:is(.is-locked, [data-cap-blocks]) .a-prose');
   if (!prose) return;
 
   const items = [...prose.querySelectorAll<HTMLElement>('h2[id]')]
@@ -412,10 +408,8 @@ function buildLockedToc(): void {
     })
     .filter((item) => item.text.length > 0);
 
-  if (items.length === 0) return;
-
   for (const list of document.querySelectorAll<HTMLOListElement>('.a-toc-m ol, .a-toc ol')) {
-    if (list.childElementCount > 0) continue;
+    list.replaceChildren();
     for (const item of items) {
       const li = document.createElement('li');
       const link = document.createElement('a');
@@ -588,7 +582,36 @@ function changeStudio(event: Event): void {
   }
 }
 
+let capSession: AbortController | undefined;
+
+function disposeCap(): void {
+  capSession?.abort();
+  capSession = undefined;
+}
+
+function setupCap(): void {
+  const page = document.querySelector('daybook-cap')?.closest<HTMLElement>('.a-view');
+  if (!page || document.hidden) {
+    disposeCap();
+    return;
+  }
+  if (capSession) return;
+  capSession = new AbortController();
+  const { signal } = capSession;
+  void import('./cap')
+    .then(({ mountCap }) => mountCap(page, signal))
+    .catch(() => {
+      if (signal.aborted || !page.isConnected) return;
+      for (const button of page.querySelectorAll<HTMLButtonElement>('daybook-cap .a-cap-mount > button')) {
+        button.hidden = false;
+        button.onclick = () => location.reload();
+      }
+    });
+}
+
 function initPage(): void {
+  setupCap();
+  buildVisibleToc();
   syncStudio();
   syncThemeControls();
   closeMenus();
@@ -725,7 +748,10 @@ function boot(): void {
     document.addEventListener('keydown', onKey);
     document.addEventListener('astro:before-preparation', startNavigation);
     document.addEventListener('astro:after-preparation', () => progressNavigation(86));
+    document.addEventListener('astro:before-swap', disposeCap);
     document.addEventListener('astro:before-swap', prepareNextDocument);
+    document.addEventListener('visibilitychange', setupCap);
+    window.addEventListener('pagehide', disposeCap);
     document.addEventListener('astro:after-swap', () => {
       progressNavigation(96);
       // ClientRouter 换页会以服务端 HTML 覆盖 <html>，运行时切到深色的 class 会丢失，
@@ -738,11 +764,18 @@ function boot(): void {
     });
     window.addEventListener('pageshow', (event) => {
       syncStudio();
-      if (event.persisted) resetNavigation();
+      if (event.persisted) {
+        resetNavigation();
+        if (document.querySelector('[data-cap-open]')) location.reload();
+        else setupCap();
+      }
     });
     document.addEventListener('daybook:content-unlocked', () => {
-      buildLockedToc();
-      setupToc();
+      setupCap();
+      if (document.querySelector('.a-detail')) {
+        buildVisibleToc();
+        setupToc();
+      }
       setupImages();
       setupGallery();
       setupContentEnhancements();

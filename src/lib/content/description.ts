@@ -1,6 +1,7 @@
 import { t } from '../../i18n/current';
 import type { AnyEntry, ContentFormat } from '../../types/content';
 import { contentFormat, stripMdx } from './format';
+import { publicEntryMarkdown, publicMarkdown } from './public-markdown';
 
 const FENCE_RE = /(^|\n)[ \t]*(```|~~~)[\s\S]*?\n[ \t]*\2/g;
 const IMAGE_RE = /!\[[^\]]*\]\([^)]*\)/g;
@@ -35,7 +36,11 @@ export function stripMarkdown(source: string): string {
  * 合并空白后按 Unicode 字符（Array.from）截取 200 字。
  */
 export function extractDescription(source: string, max = 200, format: ContentFormat = 'md'): string {
-  const text = stripMarkdown(format === 'mdx' ? stripMdx(source) : source);
+  return excerpt(publicMarkdown(source, format), max, format);
+}
+
+function excerpt(visible: string, max: number, format: ContentFormat): string {
+  const text = stripMarkdown(format === 'mdx' ? stripMdx(visible) : visible);
   const characters = Array.from(text);
   if (characters.length <= max) return text;
   return `${characters.slice(0, max).join('')}…`;
@@ -48,12 +53,15 @@ export function getDescription(entry: AnyEntry, diaryLabel = '日记'): string {
   const manual = entry.data.description?.trim();
   if (manual) return manual;
 
+  if (entry.data.cap) return t('cap.note');
   if (entry.data.password) {
     return entry.collection === 'daily' ? t('description.lockedDaily', { diary: diaryLabel }) : t('description.lockedPost');
   }
 
-  const extracted = extractDescription(entry.body, 200, entry.format ?? contentFormat(entry.filePath));
+  const visible = publicEntryMarkdown(entry);
+  const extracted = excerpt(visible, 200, entry.format ?? contentFormat(entry.filePath));
   if (extracted) return extracted;
+  if (visible !== entry.body) return t('cap.note');
   return entry.collection === 'daily' ? t('description.emptyDaily', { diary: diaryLabel }) : t('description.emptyPost');
 }
 

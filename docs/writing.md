@@ -80,6 +80,7 @@ keywords: [静态博客, Pagefind]
 | `permalink` | string | — | 覆盖完整 URL，不再带集合前缀 |
 | `draft` | boolean | `false` | 生产构建不生成详情页 |
 | `pin` | boolean | `false` | 进入首页置顶分组，并在列表排序时置顶 |
+| `cap` | boolean | `false` | 启用 Cap 复选框验证，支持 `.md` 和 `.mdx` |
 | `password` | string | — | 非空字符串；构建期加密正文，仅 `.md` |
 | `hideFrom` | string[] | — | 不写即不隐藏；可选值见「控制可见性」 |
 | `comments` | boolean | `true` | 单篇评论开关 |
@@ -100,6 +101,7 @@ keywords: [静态博客, Pagefind]
 | `permalink` | string | — | 覆盖完整 URL，不再带集合前缀 |
 | `draft` | boolean | `false` | 生产构建不生成详情页 |
 | `pin` | boolean | `false` | 文章列表与分类/标签排序时置顶 |
+| `cap` | boolean | `false` | 启用 Cap 复选框验证，支持 `.md` 和 `.mdx` |
 | `password` | string | — | 非空字符串；构建期加密正文，仅 `.md` |
 | `hideFrom` | string[] | — | 不写即不隐藏；可选值见「控制可见性」 |
 | `comments` | boolean | `true` | 单篇评论开关 |
@@ -116,7 +118,7 @@ keywords: [静态博客, Pagefind]
 | `hideFrom` | string[] | `[]` | 只对 `search` 与 `sitemap` 有实际作用 |
 | `comments` | boolean | `true` | 单篇评论开关 |
 
-独立页面是 strict schema：不接受 `slug`、`permalink`、`pin`、`password`、`layout`，写了会中断构建。页面 URL 固定由文件路径决定。
+独立页面是 strict schema：不接受 `slug`、`permalink`、`pin`、`cap`、`password`、`layout`，写了会中断构建。页面 URL 固定由文件路径决定。
 
 ## URL、slug 与日期
 
@@ -155,6 +157,7 @@ keywords: [静态博客, Pagefind]
 
 - 手写 `description` 优先，原样使用。
 - 不写时从正文自动提取：去掉 Markdown 与 HTML 标记、代码块、图片与链接地址，合并空白，取前 200 个 Unicode 字符；超出时追加 `…`。MDX 会先剥离 `import` / `export` 与 `{表达式}`。
+- 整篇启用 `cap: true` 时只使用手写的 `description`，缺省时显示验证提示。仅使用 `:::cap` 时，自动摘要会跳过这些片段。
 - 密码内容的 `description` 手写值保留；没有手写值时使用本地化的「这篇日记已加密」或「这篇文章已加密」，不会改用标题或正文。
 - 正文也提取不到文字时（例如只有图片），回退到本地化的「还没有摘要」文案。
 - 摘要用于详情页的 `<meta name="description">` 与分享卡片、文章列表行与 RSS 条目；独立页面不写 `description` 时回退到站点 `description`。
@@ -185,7 +188,7 @@ keywords: [静态博客, Pagefind]
 
 ## 控制可见性
 
-可见性由 frontmatter 的 `draft`、`hideFrom`、`password`，以及 `comments`、`hideHomeTitle` 控制。下面的矩阵先给整体结论，后面逐项解释。
+可见性由 frontmatter 的 `draft`、`hideFrom`、`cap`、`password`，以及 `comments`、`hideHomeTitle` 控制。下面的矩阵先给整体结论，后面逐项解释。
 
 ### 可见性矩阵
 
@@ -201,6 +204,8 @@ keywords: [静态博客, Pagefind]
 | `hideFrom: [tag]` | 可见 | 可见 | 可见 | 标签页 — | 可搜 | 收录 | 收录 | 可访问 |
 | `hideFrom: [category]` | 可见 | 可见 | 可见 | 分类页 — | 可搜 | 收录 | 收录 | 可访问 |
 | `hideFrom: [sitemap]` | 可见 | 可见 | 可见 | 可见 | 可搜 | 收录 | — | 可访问，noindex, nofollow |
+| `cap: true`，无密码 | 原地验证后展开 | 标题 + 摘要 | 标题 | 标题 | 标题 + 摘要 | 标题 + 摘要 | 默认 — | 验证后显示正文 |
+| `cap: true` 和 `password` | 加密标记 + 摘要 + 解锁链接 | 标题 + 摘要 | 标题 | 标题 | 标题 + 摘要 | 标题 + 摘要 | 默认 — | 先验证，再输入密码 |
 | `password` | 标题 + 摘要 | 标题 + 摘要 | 标题 | 标题 | 标题 + 摘要 | 标题 + 摘要 | 默认 — | 标题 + 摘要，正文加密 |
 
 - 「可见」指该类内容本来会出现在这个位置：日记出现在首页、归档、RSS、搜索与 sitemap；文章出现在文章列表、归档、分类/标签、RSS、搜索与 sitemap。
@@ -222,6 +227,26 @@ keywords: [静态博客, Pagefind]
 - 只影响聚合、索引与收录：不是草稿的内容详情页仍然生成、可以访问，状态码不变。
 - `hideFrom: [sitemap]` 会让详情页输出 `<meta name="robots" content="noindex, nofollow">`，并从 `sitemap.xml` 排除。
 - `tag` 与 `category` 对日记没有作用；文章的分类页与标签页在计数时也会排除被隐藏的条目。
+
+### Cap 人机验证
+
+先填写[站点的 Cap 配置](./configuration.md#cap-人机验证)，再在需要验证的文章或日记中加上 `cap: true`。示例适用于 `.md` 和 `.mdx`。
+
+```yaml
+---
+title: 秋天的最后一场雨
+date: 2026-10-28
+description: 今天发生了一些值得记录的事情。
+cap: true
+---
+```
+
+- 未设置 `password` 的日记可以直接在首页和分页日记流勾选复选框。验证成功后，本页此类日记的整篇内容和局部验证块同时展开。
+- 每次打开页面验证一次。刷新、切换分页、从日记流进入详情页或离开后返回，都要重新验证。浏览器需要启用 JavaScript，并能连接到 Cap 服务。
+- 设置了 `password` 的日记在日记流中始终显示加密标记、手写摘要（缺省时显示「这篇日记已加密」）和「解锁阅读」链接。日记流里不显示验证码或密码框，也不包含该篇的密文。若同时设置了 `cap: true`，进入详情页后需先通过 Cap，再输入密码。仅设置 `password` 时只需输入密码。
+- 标题、日期、分类、标签和手写摘要均公开。整篇验证时，搜索、归档、RSS 和页面描述都不从正文提取摘要，即使 `rss.fullText: true` 也不会输出正文。
+- 只想保护一部分时，省略 `cap: true`，使用 [`:::cap` 局部验证块](./markdown.md#局部-cap-验证)。同时使用两种写法时，以整篇验证为准，块内内容随全文显示。
+- Cap 只能减少简单抓取，编码后的正文随页面公开。具体限制见[安全边界](./configuration.md#安全边界)。
 
 ### 密码保护
 
@@ -250,7 +275,7 @@ keywords: [静态博客, Pagefind]
 
 - 在 `src/content/pages/` 新建 `.md` 或 `.mdx`。URL 由文件 id 决定：`music.mdx` → `/music`，`notes/a.mdx` → `/notes/a`，`index.mdx` → `/index`。
 - 页面由 `src/pages/[...page].astro` 渲染并自动套独立页面外壳；`title` 必填，`date`、`updated`、`description`、`draft`、`hideFrom`、`comments` 可选。
-- 不接受 `slug`、`permalink`、`pin`、`password`、`layout`，写了会在构建时报 strict schema 错误。
+- 不接受 `slug`、`permalink`、`pin`、`cap`、`password`、`layout`，写了会在构建时报 strict schema 错误。
 - 独立页面不参与首页、文章列表、归档、分类/标签与 RSS；默认进入 sitemap 与站内搜索。`hideFrom` 里只有 `search`（不建索引）与 `sitemap`（noindex 且不收录）对它有效，`draft` 同样生效。
 - 独立页面的 URL 可以写进 `siteConfig.nav`、`footerNav` 或 `bottomNav`；构建期导航校验会识别固定路由、日记/文章 URL、分类/标签、分页与独立页面。草稿独立页面只在 `pnpm dev` 下算存在，生产构建写进导航会报「没有对应路由」。
 - 仓库示例：`src/content/pages/music.mdx`（音乐页）。
