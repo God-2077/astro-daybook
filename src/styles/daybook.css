@@ -1787,6 +1787,14 @@ html[data-demo="empty"] .a-pager--feed { display: none; }
 /* ============================================================
    详情页 · 手帐内页 + 右侧 sticky 目录
    ============================================================ */
+/* 普通和加密详情页：短文由 main 填满余高，长文保留原有页脚间距。 */
+html[data-view|="detail"] body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+html[data-view|="detail"] body > main { flex-grow: 1; }
+
 .a-detail {
   display: grid;
   grid-template-columns: 120px minmax(0, 640px) 190px;
