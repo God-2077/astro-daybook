@@ -609,6 +609,49 @@ function setupCap(): void {
     });
 }
 
+// 只避开横跨截断线的文字，图片可以局部显示。
+function diaryCut(body: HTMLElement, top: number, limit: number): number {
+  const edge = top + limit;
+  const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (!node.textContent?.trim()) continue;
+    range.selectNodeContents(node);
+    for (const rect of range.getClientRects()) {
+      if (rect.top >= edge) return limit;
+      if (rect.bottom > edge && rect.top > top) return Math.floor(rect.top - top);
+    }
+  }
+  return limit;
+}
+
+function measureDiary(body: HTMLElement): void {
+  const preview = body.parentElement;
+  const toggle = preview?.closest('.a-entry')?.querySelector<HTMLButtonElement>('.a-fold-toggle');
+  if (!preview || !toggle) return;
+  const limit = Number.parseFloat(getComputedStyle(preview).getPropertyValue('--diary-limit'));
+  const { height, top } = body.getBoundingClientRect();
+  toggle.hidden = height <= limit;
+  const collapsed = !toggle.hidden && toggle.getAttribute('aria-expanded') === 'false';
+  if (collapsed) preview.style.setProperty('--diary-cut', `${diaryCut(body, top, limit)}px`);
+  preview.classList.toggle('is-collapsed', collapsed);
+}
+
+let diaryObserver: ResizeObserver | undefined;
+
+function setupDiaryPreviews(): void {
+  diaryObserver?.disconnect();
+  const bodies = document.querySelectorAll<HTMLElement>('.a-diary-preview > [data-diary-body]');
+  if (!bodies.length || !window.ResizeObserver) return;
+  // 观察未裁切的内层，避免改变外层高度后反复触发测量。
+  diaryObserver ??= new ResizeObserver((entries) => {
+    for (const { target } of entries) {
+      if (target instanceof HTMLElement) measureDiary(target);
+    }
+  });
+  for (const body of bodies) diaryObserver.observe(body);
+}
+
 function initPage(): void {
   setupCap();
   buildVisibleToc();
@@ -625,6 +668,7 @@ function initPage(): void {
   setupGallery();
   initArchive();
   setupContentEnhancements();
+  setupDiaryPreviews();
 }
 
 function onClick(event: MouseEvent): void {
@@ -668,10 +712,11 @@ function onClick(event: MouseEvent): void {
   const foldToggle = target.closest<HTMLButtonElement>('.a-fold-toggle');
   if (foldToggle) {
     const entry = foldToggle.closest('.a-entry');
-    const text = entry?.querySelector<HTMLElement>('.a-entry-text');
+    const text = entry?.querySelector<HTMLElement>('[data-diary-body]');
     if (text) {
-      const collapsed = text.classList.toggle('is-collapsed');
+      const collapsed = foldToggle.getAttribute('aria-expanded') === 'true';
       foldToggle.setAttribute('aria-expanded', String(!collapsed));
+      measureDiary(text);
       const label = foldToggle.querySelector<HTMLElement>('.a-fold-text');
       if (label) label.textContent = collapsed ? messages.expand : messages.collapse;
     }
@@ -749,6 +794,8 @@ function boot(): void {
     document.addEventListener('astro:before-preparation', startNavigation);
     document.addEventListener('astro:after-preparation', () => progressNavigation(86));
     document.addEventListener('astro:before-swap', disposeCap);
+    document.addEventListener('astro:before-swap', () => diaryObserver?.disconnect());
+    window.matchMedia('(max-width: 767px)').addEventListener('change', setupDiaryPreviews);
     document.addEventListener('astro:before-swap', prepareNextDocument);
     document.addEventListener('visibilitychange', setupCap);
     window.addEventListener('pagehide', disposeCap);
@@ -779,6 +826,7 @@ function boot(): void {
       setupImages();
       setupGallery();
       setupContentEnhancements();
+      setupDiaryPreviews();
     });
     setupThemeWatcher();
   }

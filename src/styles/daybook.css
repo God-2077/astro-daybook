@@ -783,9 +783,6 @@ html[data-theme-pref="system"] .a-ico-auto { display: block; }
 .a-entry-text > * + :is(ul, ol),
 .a-entry-text > :is(ul, ol) + p { margin-top: .85em; }
 
-/* 折叠到 8 行；高度由脚本按整行切齐 */
-.a-foldable.is-collapsed { overflow: hidden; }
-
 .a-entry-figure {
   margin-top: 18px;
   max-width: 440px;
@@ -997,7 +994,11 @@ html[data-demo="empty"] .a-pager--feed { display: none; }
 }
 .a-row:focus-visible .a-row-title { text-decoration-color: hsl(var(--rose)); }
 .a-row-sum {
-  display: block;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+  overflow-wrap: anywhere;
   margin-top: 5px;
   font-size: 13.5px;
   line-height: 1.75;
@@ -3486,7 +3487,10 @@ a.a-drawer-link[aria-current]::after {
       ". meta";
   }
   .a-row-title { font-size: 16.5px; }
-  .a-row-sum { font-size: 13px; }
+  .a-row-sum {
+    -webkit-line-clamp: 2;
+    font-size: 13px;
+  }
   .a-row-meta { flex-direction: row; align-items: baseline; gap: 10px; }
   .a-pager { flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 20px; padding-top: 16px; }
   .a-pager-controls { width: 100%; justify-content: space-between; }

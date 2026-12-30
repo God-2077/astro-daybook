@@ -1,8 +1,6 @@
 ---
 import { siteConfig } from '../../config/site';
 import { t } from '../../i18n/current';
-import { stripMarkdown } from '../../lib/content/description';
-import { stripMdx } from '../../lib/content/format';
 import { hasCapBlocks } from '../../lib/content/public-markdown';
 import type { RenderedEntry } from '../../lib/content/render';
 import type { DailyEntry } from '../../types/content';
@@ -21,15 +19,6 @@ const { entry, rendered, time, titleLevel: Title } = Astro.props;
 const locked = rendered === null;
 const cap = !locked && entry.data.cap;
 const expanded = !locked && (cap || hasCapBlocks(entry));
-const plain = !rendered
-  ? ''
-  : rendered.format === 'md'
-    ? rendered.html
-        .replace(/<[^>]*>/g, '')
-        .replace(/\s+/g, ' ')
-        .trim()
-    : stripMarkdown(stripMdx(entry.body));
-const foldable = plain.length > 300;
 const draft = entry.data.draft && import.meta.env.DEV;
 const status = locked ? 'lockedDaily' : entry.data.pin ? 'pinnedDaily' : undefined;
 const showTitle = siteConfig.home.showTitles && !entry.data.hideHomeTitle && entry.data.title.trim().length > 0;
@@ -69,12 +58,10 @@ const showTitle = siteConfig.home.showTitles && !entry.data.hideHomeTitle && ent
     </div>
   ) : (
     <CapGate entry={entry} mode="inline">
-      <div
-        class:list={['a-entry-text', { 'a-foldable': foldable, 'is-collapsed': foldable && !expanded }]}
-        data-diary-body
-        data-pagefind-ignore
-      >
-        <RenderedBody entry={entry} rendered={rendered} />
+      <div class="a-diary-preview">
+        <div class="a-entry-text" data-diary-body data-pagefind-ignore>
+          <RenderedBody entry={entry} rendered={rendered} />
+        </div>
       </div>
     </CapGate>
   )}
@@ -91,8 +78,8 @@ const showTitle = siteConfig.home.showTitles && !entry.data.hideHomeTitle && ent
       {locked ? t('content.unlock') : t('content.view', { diary: siteConfig.labels.diary })} <span class="a-entry-arrow" aria-hidden="true">{entry.data.pin ? '↗' : '→'}</span>
     </a>
     {
-      foldable && (
-        <button type="button" class="a-btn-quiet a-fold-toggle" aria-expanded={expanded ? 'true' : 'false'}>
+      !locked && (
+        <button type="button" class="a-btn-quiet a-fold-toggle" hidden aria-expanded={expanded ? 'true' : 'false'}>
           <Icon name="i-chevron-down" className="a-ico a-ico-sm a-chev" />
           <span class="a-fold-text">{expanded ? t('common.collapse') : t('common.expand')}</span>
         </button>

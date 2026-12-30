@@ -19,11 +19,23 @@
   display: none;
 }
 
-.a-entry-text.is-collapsed {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 8;
-  overflow: hidden;
+.a-diary-preview {
+  --diary-limit: 260px;
+  margin-top: 6px;
+}
+
+.a-diary-preview > .a-entry-text {
+  display: flow-root;
+  margin-top: 0;
+}
+
+.a-diary-preview.is-collapsed {
+  max-height: var(--diary-cut, var(--diary-limit));
+  overflow: clip;
+}
+
+@media (max-width: 767px) {
+  .a-diary-preview { --diary-limit: 200px; }
 }
 
 .a-entry-toggle {
