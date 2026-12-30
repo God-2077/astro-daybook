@@ -12,11 +12,10 @@ interface Props {
   entry: DailyEntry;
   rendered: RenderedEntry;
   time?: string;
-  timeInRail: boolean;
   titleLevel: 'h4' | 'h5';
 }
 
-const { entry, rendered, time, timeInRail, titleLevel: Title } = Astro.props;
+const { entry, rendered, time, titleLevel: Title } = Astro.props;
 const plain =
   rendered.format === 'md'
     ? rendered.html
@@ -47,7 +46,7 @@ const showTitle = siteConfig.home.showTitles && !entry.data.hideHomeTitle && ent
   }
   {
     time && (
-      <p class:list={['a-entry-time', { 'a-feed-mobile': timeInRail }]}>
+      <p class="a-entry-time">
         <time datetime={entry.data.date.toISOString()}>{time}</time>
       </p>
     )

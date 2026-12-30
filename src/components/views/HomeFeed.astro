@@ -106,33 +106,26 @@ const sections = [
                 <MonthHeading class="a-month-label">{month.label}</MonthHeading>
                 {!pinned && <div class="a-month-count">{tCount('entries', month.count)}</div>}
               </div>
-              {month.days.map((day) => {
-                const timeInRail = !pinned && day.items.length === 1;
-                return (
-                  <section class="a-day-group">
-                    <DayHeading class="a-day-head">
-                      <time class="a-day-date" datetime={day.key}>
-                        <span class="a-day-num">{day.day}</span>
-                        <span class="a-day-wd">{day.weekday}</span>
-                      </time>
-                      {timeInRail && day.items[0].time && (
-                        <time class="a-day-time a-feed-wide" datetime={day.items[0].entry.data.date.toISOString()}>{day.items[0].time}</time>
-                      )}
-                    </DayHeading>
-                    <div class="a-day-entries">
-                      {day.items.map((item) => (
-                        <DiaryEntry
-                          entry={item.entry}
-                          rendered={item.rendered}
-                          time={item.time}
-                          timeInRail={timeInRail}
-                          titleLevel={pinned ? 'h5' : 'h4'}
-                        />
-                      ))}
-                    </div>
-                  </section>
-                );
-              })}
+              {month.days.map((day) => (
+                <section class="a-day-group">
+                  <DayHeading class="a-day-head">
+                    <time class="a-day-date" datetime={day.key}>
+                      <span class="a-day-num">{day.day}</span>
+                      <span class="a-day-wd">{day.weekday}</span>
+                    </time>
+                  </DayHeading>
+                  <div class="a-day-entries">
+                    {day.items.map((item) => (
+                      <DiaryEntry
+                        entry={item.entry}
+                        rendered={item.rendered}
+                        time={item.time}
+                        titleLevel={pinned ? 'h5' : 'h4'}
+                      />
+                    ))}
+                  </div>
+                </section>
+              ))}
             </>
           ))}
         </section>

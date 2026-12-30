@@ -727,14 +727,6 @@ html[data-theme-pref="system"] .a-ico-auto { display: block; }
   border-top: 1px solid hsl(var(--border) / .55);
 }
 .a-day-head { margin: 0; text-align: right; }
-.a-day-time {
-  display: block;
-  margin-top: 5px;
-  font: 400 11.5px/1.6 var(--font-sans);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: .06em;
-  color: hsl(var(--muted-foreground));
-}
 .a-day-date {
   display: flex;
   flex-direction: column;
@@ -3445,7 +3437,6 @@ a.a-drawer-link[aria-current]::after {
   .a-friends-note { margin-top: 24px; }
 
   /* 日记时间流 */
-  .a-view .a-feed-wide { display: none; }
   html[data-view="home"] .a-wrap { padding-inline: 20px; }
   .a-month {
     --month-accent-width: 16px;
