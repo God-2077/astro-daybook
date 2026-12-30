@@ -202,7 +202,12 @@ assert.match(
   /<p class="a-entry-pin">.*href="#i-pin".*置顶日记<\/p>\s*<p class="a-entry-time"><time[^>]*>22:21<\/time><\/p>/s,
   '置顶日记应在正文栏依次显示图钉标记和时间',
 );
-assert.doesNotMatch(pinnedSection, /class="a-day-time /, '置顶日记的时间只显示在正文栏');
+assert.doesNotMatch(feedHtml, /class="a-day-time\b/, '日记流的日期栏不应重复显示时间');
+assert.match(
+  feedHtml,
+  /<p class="a-entry-time"><time[^>]*>08:10<\/time><\/p>\s*<h4 class="a-entry-title"><a href="\/daily\/2026-11-12-fog">/,
+  '当天只有一篇日记时，时间也应显示在标题上方',
+);
 assert.ok(pinnedSectionAt < regularNovemberAt, '置顶分组应排在月份分组之前');
 const page2 = read('page/2/index.html');
 assert.ok(
