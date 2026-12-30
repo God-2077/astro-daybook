@@ -200,6 +200,13 @@ export const siteConfig = defineSiteConfig({
   pagination: { daily: 8, post: 8 },
 
   /**
+   * Cap Checkbox 人机验证（可选）。整篇使用 cap: true，局部使用 :::cap。
+   * baseUrl 是 Cap 服务根地址，siteKey 是公开的站点标识。切勿填写 Secret Key。
+   * 纯前端验证只能拦截简单抓取，编码后的正文仍随静态页面公开。
+   */
+  // cap: { baseUrl: 'https://cap.example.com/', siteKey: 'your_site_key' },
+
+  /**
    * 归档页默认展示类型（可选）。
    *
    * - `defaultType`：`'articles'` 或 `'diary'`，默认 `'articles'`。
@@ -234,7 +241,7 @@ export const siteConfig = defineSiteConfig({
    * - `diary` / `posts`：日记 feed（`/feed-diary.xml`）与文章 feed（`/feed-posts.xml`）的子开关，默认开启。
    * - `fullText`：`false`（默认）输出摘要，`true` 输出渲染后的正文 HTML。
    * - `limit`：单份 feed 的最大条目数，默认 `20`，必须为正整数且 ≤ 200。
-   * - 注意：草稿与 `hideFrom: [rss]` 的内容始终排除；密码内容只输出标题与 `description`。
+   * - 注意：草稿与 `hideFrom: [rss]` 的内容始终排除；密码或 Cap 保护的内容不输出全文。
    */
   rss: {
     enabled: true,
@@ -336,7 +343,7 @@ export const siteConfig = defineSiteConfig({
    * sitemap 配置（可选）。
    *
    * - `enabled`：是否生成 `sitemap.xml`，默认 `true`。
-   * - `includeProtected`：是否把密码保护页面纳入 sitemap，默认 `false`（密码页仍会输出 `noindex`）。
+   * - `includeProtected`：是否把密码或 Cap 保护页面纳入 sitemap，默认 `false`（仍会输出 `noindex`）。
    */
   sitemap: { enabled: true, includeProtected: false },
 
@@ -345,7 +352,7 @@ export const siteConfig = defineSiteConfig({
    *
    * - `enabled`：是否生成 `robots.txt`，默认 `true`。
    * - `disallow`：额外禁止抓取的路径数组，默认 `[]`；每项必须以 `/` 开头。
-   * - 注意：密码页 URL 会自动追加到 `Disallow`，`Allow: /` 始终输出。
+   * - 注意：密码或 Cap 保护页 URL 会自动追加到 `Disallow`，`Allow: /` 始终输出。
    */
   robots: { enabled: true, disallow: [] },
 

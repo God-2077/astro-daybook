@@ -2,6 +2,11 @@ import type { SiteLang } from '../i18n/languages';
 
 export type RssScope = 'all' | 'diary' | 'post';
 
+export interface CapConfig {
+  baseUrl: string;
+  siteKey: string;
+}
+
 /** 主题偏好：强制浅色 / 强制深色 / 跟随系统。 */
 export type ThemeMode = 'light' | 'dark' | 'system';
 
@@ -272,6 +277,7 @@ export interface StudioConfig {
 }
 
 export interface SiteConfig {
+  cap: CapConfig | null;
   studio: StudioConfig;
   /** 构建语言；决定主题 UI、日期与站点默认文案。 */
   lang: SiteLang;
@@ -309,6 +315,7 @@ export interface SiteConfig {
 }
 
 export interface SiteConfigInput {
+  cap?: CapConfig;
   /** 构建语言；默认 `zh_CN`。 */
   lang?: SiteLang;
   title: string;

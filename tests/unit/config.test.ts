@@ -279,3 +279,21 @@ test('links reject non-http links and allow relative avatars', () => {
     /http/,
   );
 });
+
+test('Cap is optional and normalizes the service base path without accepting credentials', () => {
+  assert.equal(defineSiteConfig(base).cap, null);
+  const cap = { baseUrl: 'https://captcha.example/api///', siteKey: 'demo_key' };
+  assert.deepEqual(defineSiteConfig({ ...base, cap }).cap, { ...cap, baseUrl: 'https://captcha.example/api/' });
+  for (const baseUrl of [
+    'file:///root',
+    'https://user:pass@example.com/',
+    'https://example.com/?x',
+    'https://example.com/#x',
+  ]) {
+    assert.throws(() => defineSiteConfig({ ...base, cap: { ...cap, baseUrl } }), /cap.baseUrl/);
+  }
+  for (const siteKey of ['', '  ', '../x', 'a?x']) {
+    assert.throws(() => defineSiteConfig({ ...base, cap: { ...cap, siteKey } }), /cap.siteKey/);
+  }
+  assert.throws(() => defineSiteConfig({ ...base, cap: { ...cap, secret: 'no' } as never }), /cap/);
+});

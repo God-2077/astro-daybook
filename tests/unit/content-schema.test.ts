@@ -53,3 +53,15 @@ test('page frontmatter keeps the original date string and validates hideFrom', (
   assert.equal(pageSchema.parse({ title: '歌单', date: '2026-10-01 20:00:00' }).date, '2026-10-01 20:00:00');
   assert.equal(pageSchema.safeParse({ title: '歌单', hideFrom: ['unknown'] }).success, false);
 });
+
+test('Cap is an opt-in boolean on diaries and posts, including password entries', () => {
+  const item = { ...base, title: '一篇记录' };
+  for (const schema of [dailySchema, postSchema]) {
+    assert.equal(schema.parse(item).cap, false);
+    assert.equal(schema.parse({ ...item, cap: false }).cap, false);
+    assert.equal(schema.parse({ ...item, cap: true }).cap, true);
+    assert.equal(schema.parse({ ...item, cap: true, password: 'paper' }).password, 'paper');
+    assert.equal(schema.safeParse({ ...item, cap: 'true' }).success, false);
+  }
+  assert.equal(pageSchema.safeParse({ ...item, cap: true }).success, false);
+});

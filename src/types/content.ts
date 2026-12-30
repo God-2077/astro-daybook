@@ -13,6 +13,7 @@ export interface ContentDataBase {
   permalink?: string;
   draft: boolean;
   pin: boolean;
+  cap: boolean;
   password?: string;
   hideFrom: HideFrom[];
   comments: boolean;

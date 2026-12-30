@@ -1,7 +1,9 @@
 import { siteConfig } from '../config/site';
 import { t } from '../i18n/current';
 import type { AnyEntry } from '../types/content';
+import { isProtected } from './content/access';
 import { compareByDate, entriesForSurface, sortEntries } from './content/entries';
+import { publicEntryMarkdown } from './content/public-markdown';
 import { itemFromEntry, renderFeed } from './feed';
 import { renderMarkdown } from './markdown';
 
@@ -22,13 +24,13 @@ export async function buildFeed(scope: FeedScope, selfPath: string): Promise<str
   const limited = [...entries].sort(compareByDate).slice(0, siteConfig.rss.limit);
   const items = await Promise.all(
     limited.map(async (entry) => {
-      if (siteConfig.rss.fullText && entry.format === 'mdx' && !warnedMdxFullText) {
+      if (siteConfig.rss.fullText && !isProtected(entry) && entry.format === 'mdx' && !warnedMdxFullText) {
         warnedMdxFullText = true;
         console.warn('[daybook:feed] rss.fullText 暂不支持 MDX，RSS 将回退到摘要；如需全文请改用 .md 或关闭 fullText。');
       }
       const html =
-        siteConfig.rss.fullText && !entry.data.password && entry.format === 'md'
-          ? (await renderMarkdown(entry.body)).html
+        siteConfig.rss.fullText && !isProtected(entry) && entry.format === 'md'
+          ? (await renderMarkdown(publicEntryMarkdown(entry))).html
           : undefined;
       return itemFromEntry(entry, {
         html,

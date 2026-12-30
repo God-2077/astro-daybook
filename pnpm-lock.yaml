@@ -17,6 +17,12 @@ importers:
       '@astrojs/react':
         specifier: 7.1.1
         version: 7.1.1(@types/node@24.19.2)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(esbuild@0.28.2)(oxc-transform-react@0.145.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tsx@4.23.15)(yaml@2.9.1)
+      '@cap.js/wasm':
+        specifier: 0.0.8
+        version: 0.0.8
+      '@mdx-js/mdx':
+        specifier: 3.1.1
+        version: 3.1.1
       '@waline/client':
         specifier: 3.16.1
         version: 3.16.1(typescript@6.0.3)
@@ -26,6 +32,9 @@ importers:
       astro:
         specifier: 7.4.2
         version: 7.4.2(@astrojs/markdown-remark@7.3.4)(@types/node@24.19.2)(@vercel/functions@3.10.3)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)
+      cap-widget:
+        specifier: 0.1.71
+        version: 0.1.71
       date-fns:
         specifier: 4.4.0
         version: 4.4.0
@@ -44,6 +53,9 @@ importers:
       mermaid:
         specifier: 11.14.0
         version: 11.14.0
+      pako:
+        specifier: 2.1.0
+        version: 2.1.0
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -62,6 +74,9 @@ importers:
       remark-directive:
         specifier: 4.0.0
         version: 4.0.0
+      remark-gfm:
+        specifier: 4.0.1
+        version: 4.0.1
       remark-math:
         specifier: 6.0.0
         version: 6.0.0
@@ -87,9 +102,6 @@ importers:
       '@biomejs/biome':
         specifier: 2.6.2
         version: 2.6.2
-      '@mdx-js/mdx':
-        specifier: 3.1.1
-        version: 3.1.1
       '@types/hast':
         specifier: ^3.0.5
         version: 3.0.5
@@ -409,6 +421,9 @@ packages:
     resolution: {integrity: sha512-C3IfPvfvMXmlzBxaMPKFS1XiuV9pu2mC7YqkPk7PSvTgPZ8gbdASIpHpztDLvTTQjqZ0z1Ol8tK5X+V6XXC0wQ==}
     cpu: [x64]
     os: [win32]
+
+  '@cap.js/wasm@0.0.8':
+    resolution: {integrity: sha512-rX+4/v2sz4GKLnygXHOS89O7c4GM2qNQcDJP6Y2cyGwoKjg83bsfWHt1TWr9GBzHpFADvju5fvLWYds21nS8sA==}
 
   '@capsizecss/unpack@4.0.1':
     resolution: {integrity: sha512-CuNiSqg7+e1cO/GjffyMOm5Tt2jUF9CWHHnvQ/UkqvtkGfHdgwEC0wpmq7fkN3gxwpRnrAN0WzO3vREKmNolMQ==}
@@ -1483,6 +1498,9 @@ packages:
   boolbase@1.0.0:
     resolution: {integrity: sha512-JZOSA7Mo9sNGB8+UjSgzdLtokWAky1zbztM3WRLCbZ70/3cTANmQmOdR7y2g+J0e2WXywy1yS468tY+IruqEww==}
 
+  cap-widget@0.1.71:
+    resolution: {integrity: sha512-StvmIhIptz/Pv2jHCKchMdpAGG3n8KRg08p7lx8qVOUbnZTbrnRyiaDo3KHbMC9EPlo/Tu4AVoCLIMIqcu905g==}
+
   ccount@2.0.1:
     resolution: {integrity: sha512-eyrF0jiFpY+3drT6383f1qhkbGsLSifNAjA61IUjZjmLCWjItY6LB9ft9YhoDgwfmclB2zhu51Lc7+95b8NRAg==}
 
@@ -2498,6 +2516,9 @@ packages:
     resolution: {integrity: sha512-XTUaK0hXMCu2jszWE584JGQT7y284TmMV9l/HX3rnG5uo3rHI/uHU56XTyyyPFjeWEBxECbAi0CaFDJOONtG0Q==}
     hasBin: true
 
+  pako@2.1.0:
+    resolution: {integrity: sha512-w+eufiZ1WuJYgPXbV/PO3NCMEc3xqylkKHzp8bxp1uW4qaSNQUkwmLLEc3kKsfz8lpV1F8Ht3U1Cm+9Srog2ug==}
+
   parse-entities@4.0.2:
     resolution: {integrity: sha512-GG2AQYWoLgL877gQIKeRPGO1xF9+eG1ujIb5soS5gPvLQ1y2o8FL90w2QWNdf9I361Mpp7726c+lj3U0qK1uGw==}
 
@@ -3494,6 +3515,8 @@ snapshots:
   '@bruits/satteri-win32-x64-msvc@0.10.5':
     optional: true
 
+  '@cap.js/wasm@0.0.8': {}
+
   '@capsizecss/unpack@4.0.1':
     dependencies:
       fontkitten: 1.0.3
@@ -4478,6 +4501,8 @@ snapshots:
   bail@2.0.2: {}
 
   boolbase@1.0.0: {}
+
+  cap-widget@0.1.71: {}
 
   ccount@2.0.1: {}
 
@@ -5943,6 +5968,8 @@ snapshots:
       '@pagefind/linux-x64': 1.5.2
       '@pagefind/windows-arm64': 1.5.2
       '@pagefind/windows-x64': 1.5.2
+
+  pako@2.1.0: {}
 
   parse-entities@4.0.2:
     dependencies:

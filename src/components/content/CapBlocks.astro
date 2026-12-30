@@ -1,0 +1,16 @@
+---
+import { splitCapBlocks } from '../../lib/content/cap';
+import CapGate from './CapGate.astro';
+
+interface Props {
+  source?: string;
+  wholeEntry?: boolean;
+}
+
+const { source, wholeEntry } = Astro.props;
+const parts = source?.includes(':::cap') === false ? null : splitCapBlocks(await Astro.slots.render('default'), wholeEntry);
+---
+
+{parts ? parts.map((part) => part.gated ? (
+  <CapGate mode="block"><Fragment set:html={part.html} /></CapGate>
+) : <Fragment set:html={part.html} />) : <slot />}

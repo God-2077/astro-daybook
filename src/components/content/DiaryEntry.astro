@@ -1,36 +1,41 @@
 ---
 import { siteConfig } from '../../config/site';
 import { t } from '../../i18n/current';
-import { getDescription, stripMarkdown } from '../../lib/content/description';
+import { stripMarkdown } from '../../lib/content/description';
 import { stripMdx } from '../../lib/content/format';
+import { hasCapBlocks } from '../../lib/content/public-markdown';
 import type { RenderedEntry } from '../../lib/content/render';
 import type { DailyEntry } from '../../types/content';
 import Icon from '../common/Icon.astro';
+import CapGate from './CapGate.astro';
 import RenderedBody from './RenderedBody.astro';
 
 interface Props {
   entry: DailyEntry;
-  rendered: RenderedEntry;
+  rendered: RenderedEntry | null;
   time?: string;
   titleLevel: 'h4' | 'h5';
 }
 
 const { entry, rendered, time, titleLevel: Title } = Astro.props;
-const plain =
-  rendered.format === 'md'
+const locked = rendered === null;
+const cap = !locked && entry.data.cap;
+const expanded = !locked && (cap || hasCapBlocks(entry));
+const plain = !rendered
+  ? ''
+  : rendered.format === 'md'
     ? rendered.html
         .replace(/<[^>]*>/g, '')
         .replace(/\s+/g, ' ')
         .trim()
     : stripMarkdown(stripMdx(entry.body));
-const locked = Boolean(entry.data.password);
-const foldable = !locked && plain.length > 300;
+const foldable = plain.length > 300;
 const draft = entry.data.draft && import.meta.env.DEV;
 const status = locked ? 'lockedDaily' : entry.data.pin ? 'pinnedDaily' : undefined;
 const showTitle = siteConfig.home.showTitles && !entry.data.hideHomeTitle && entry.data.title.trim().length > 0;
 ---
 
-<article class:list={['a-entry', { 'a-entry--pinned': entry.data.pin, 'a-entry--locked': locked }]} data-entry>
+<article class:list={['a-entry', { 'a-entry--pinned': entry.data.pin, 'a-entry--locked': locked, 'a-entry--cap': cap }]} data-entry>
   {
     (status || draft) && (
       <p class="a-entry-pin">
@@ -58,13 +63,21 @@ const showTitle = siteConfig.home.showTitles && !entry.data.hideHomeTitle && ent
       </Title>
     )
   }
-  <div
-    class:list={['a-entry-text', { 'a-foldable': foldable, 'is-collapsed': foldable }]}
-    data-diary-body
-    data-pagefind-ignore
-  >
-    {locked ? <p>{getDescription(entry, siteConfig.labels.diary)}</p> : <RenderedBody rendered={rendered} />}
-  </div>
+  {locked ? (
+    <div class="a-entry-text" data-diary-body data-pagefind-ignore>
+      <p>{entry.data.description || t('description.lockedDaily', { diary: siteConfig.labels.diary })}</p>
+    </div>
+  ) : (
+    <CapGate entry={entry} mode="inline">
+      <div
+        class:list={['a-entry-text', { 'a-foldable': foldable, 'is-collapsed': foldable && !expanded }]}
+        data-diary-body
+        data-pagefind-ignore
+      >
+        <RenderedBody entry={entry} rendered={rendered} />
+      </div>
+    </CapGate>
+  )}
   <div class="a-entry-foot">
     {
       entry.data.category && (
@@ -79,9 +92,9 @@ const showTitle = siteConfig.home.showTitles && !entry.data.hideHomeTitle && ent
     </a>
     {
       foldable && (
-        <button type="button" class="a-btn-quiet a-fold-toggle" aria-expanded="false">
+        <button type="button" class="a-btn-quiet a-fold-toggle" aria-expanded={expanded ? 'true' : 'false'}>
           <Icon name="i-chevron-down" className="a-ico a-ico-sm a-chev" />
-          <span class="a-fold-text">{t('common.expand')}</span>
+          <span class="a-fold-text">{expanded ? t('common.collapse') : t('common.expand')}</span>
         </button>
       )
     }
