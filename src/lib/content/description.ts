@@ -40,7 +40,16 @@ export function extractDescription(source: string, max = 200, format: ContentFor
 }
 
 function excerpt(visible: string, max: number, format: ContentFormat): string {
-  const text = stripMarkdown(format === 'mdx' ? stripMdx(visible) : visible);
+  // 暂存行内代码，避免其中的下划线、尖括号和花括号被当成 Markdown 或 MDX 标记。
+  const snippets: string[] = [];
+  const source = visible
+    .replace(FENCE_RE, ' ')
+    .replaceAll('\0', ' ')
+    .replace(INLINE_CODE_RE, (_, code: string) => `\0${snippets.push(code) - 1}\0`);
+  const text = stripMarkdown(format === 'mdx' ? stripMdx(source) : source)
+    .replace(/\0(\d+)\0/g, (_, index: string) => snippets[Number(index)])
+    .replace(/\s+/g, ' ')
+    .trim();
   const characters = Array.from(text);
   if (characters.length <= max) return text;
   return `${characters.slice(0, max).join('')}…`;

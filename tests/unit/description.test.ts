@@ -22,7 +22,18 @@ test('extractDescription strips markdown, links, images and code fences', () => 
   const text = extractDescription(source, 200);
   assert.doesNotMatch(text, /```|const hidden|https:\/\/example\.com|\*\*|!\[/);
   assert.match(text, /粗体与链接/);
+  assert.match(text, /还有 行内代码。/);
   assert.match(text, /最后一段/);
+});
+
+test('自动摘要保留连续行内代码和中文标点', () => {
+  const source = '交战逻辑位于 `beats.js`、`drops.js`、`targets.js`。';
+  for (const format of ['md', 'mdx'] as const) {
+    assert.equal(extractDescription(source, 200, format), '交战逻辑位于 beats.js、drops.js、targets.js。');
+  }
+  assert.equal(extractDescription('`a_b_c` 与 `Map<K, V>`'), 'a_b_c 与 Map<K, V>');
+  assert.equal(extractDescription('`beats.js`', 5), 'beats…');
+  assert.equal(extractDescription('`{value}` {hidden}', 200, 'mdx'), '{value}');
 });
 
 test('extractDescription truncates by Unicode characters and appends an ellipsis', () => {
@@ -32,7 +43,7 @@ test('extractDescription truncates by Unicode characters and appends an ellipsis
   assert.ok(result.endsWith('…'));
 });
 
-test('password content never auto-extracts its body', () => {
+test('getDescription 优先使用手写摘要，只自动提取公开正文', () => {
   const entry = {
     collection: 'daily',
     id: 'locked',
@@ -55,10 +66,16 @@ test('password content never auto-extracts its body', () => {
     },
   } as unknown as DailyEntry;
   assert.equal(getDescription(entry), t('description.lockedDaily', { diary: '日记' }));
+  const data = { ...entry.data, password: undefined };
+  const visible = { ...entry, data, body: '执行 `pnpm build`。' };
+  assert.equal(getDescription(visible), '执行 pnpm build。');
+  assert.equal(getDescription({ ...visible, data: { ...data, cap: true } }), t('cap.note'));
+  assert.equal(getDescription({ ...visible, data: { ...data, description: '手写摘要' } }), '手写摘要');
 });
 
 test('reading time is at least one minute and ignores code blocks', () => {
   assert.equal(estimateReadingTime('短句。'), 1);
+  assert.equal(estimateReadingTime(`\`${'中'.repeat(900)}\``), 1);
   assert.equal(estimateReadingTime('中'.repeat(900)), 3);
   assert.equal(estimateReadingTime(`\`\`\`\n${'中'.repeat(4000)}\n\`\`\``), 1);
 });
