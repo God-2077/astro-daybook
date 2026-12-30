@@ -115,6 +115,8 @@ body {
   font-size: 16px;
   line-height: 1.8;
   letter-spacing: .012em;
+  /* 优先避免末行孤字，保留各组件的换行模式。 */
+  text-wrap-style: pretty;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -490,7 +492,6 @@ html[data-theme-pref="system"] .a-ico-auto { display: block; }
   line-height: 1.2;
   letter-spacing: .05em;
   color: hsl(var(--card-foreground));
-  text-wrap: balance;
 }
 /* 手作元素 #2（全站唯一手绘笔触）：日记页头标题下的粉色荧光笔划痕；与 ✦ 合计 2 种装饰。
    注意：全局 img, svg { max-width: 100% } 会把 140% 的外扩压回 100%，只剩下负 left 的偏移；
@@ -633,7 +634,6 @@ html[data-theme-pref="system"] .a-ico-auto { display: block; }
   line-height: 1.2;
   letter-spacing: .05em;
   color: hsl(var(--card-foreground));
-  text-wrap: balance;
 }
 .a-viewhead-sub {
   margin-top: 10px;
@@ -769,7 +769,6 @@ html[data-theme-pref="system"] .a-ico-auto { display: block; }
   line-height: 1.5;
   letter-spacing: .015em;
   color: hsl(var(--card-foreground));
-  text-wrap: balance;
 }
 .a-entry-text {
   margin-top: 6px;
@@ -1857,7 +1856,6 @@ html[data-view|="detail"] body > main { flex-grow: 1; }
   line-height: 1.3;
   letter-spacing: .012em;
   color: hsl(var(--card-foreground));
-  text-wrap: balance;
   overflow-wrap: break-word;
 }
 /* 移动端「本页目录」 */
@@ -3758,7 +3756,16 @@ html.dark .a-fold-toggle .a-chev { color: hsl(var(--rose)); }
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
-:is(.a-prose, .a-entry-text) .a-table-wrap table { margin: 0; }
+:is(.a-prose, .a-entry-text) .a-table-wrap table {
+  width: max-content;
+  min-width: 100%;
+  margin: 0;
+}
+/* 短字段按内容撑开，长说明在列内折行。 */
+:is(.a-prose, .a-entry-text) .a-table-wrap :is(th, td) {
+  max-width: min(22rem, 70vw);
+  overflow-wrap: anywhere;
+}
 :is(.a-prose, .a-entry-text) hr {
   border: 0;
   border-top: 1px dashed hsl(var(--border));
