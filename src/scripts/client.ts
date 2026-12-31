@@ -100,8 +100,9 @@ function setupThemeWatcher(): void {
  * 在交换前把新文档的主题预设好，交换后立即重新套用（不写回 localStorage）。
  */
 function prepareNextDocument(event: Event): void {
-  const next = (event as Event & { newDocument?: Document }).newDocument;
-  if (!next) return;
+  const { newDocument: next, to } = event as Event & { newDocument: Document; to: URL };
+  // ClientRouter 在交换 DOM 后立即恢复滚动，提前生成对应月份锚点和列表高度。
+  initArchive(next, to);
   const preference = readThemePreference();
   const theme = resolveTheme(preference);
   next.documentElement.classList.toggle('dark', theme === 'dark');
@@ -204,25 +205,39 @@ function setupImages(): void {
     if (!frame || frame.dataset.imgBound === 'true') return;
     frame.dataset.imgBound = 'true';
 
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'a-image-retry';
+    retry.addEventListener('click', () => {
+      if (retry.getAttribute('aria-busy') === 'true') return;
+      retry.setAttribute('aria-busy', 'true');
+      retry.textContent = messages.loading;
+      // 失败态图片不可见，显式重试不等待 lazy 进入视口。
+      img.loading = 'eager';
+      img.setAttribute('src', img.src);
+    });
+
     const markLoaded = () => {
-      frame.classList.remove('is-pending');
+      frame.classList.remove('is-pending', 'is-error');
       frame.classList.add('is-loaded');
+      if (retry === document.activeElement) img.focus({ preventScroll: true });
+      retry.remove();
     };
     const markError = () => {
-      frame.classList.remove('is-pending');
+      frame.classList.remove('is-pending', 'is-loaded');
       frame.classList.add('is-error');
-      frame.dataset.imgAlt = img.alt || messages.imageFailed;
+      retry.removeAttribute('aria-busy');
+      retry.textContent = [messages.imageFailed, img.alt.trim(), messages.retry].filter(Boolean).join(' · ');
+      if (!retry.isConnected) frame.append(retry);
+      const body = frame.closest<HTMLElement>('[data-diary-body]');
+      if (body) measureDiary(body);
     };
 
-    if (img.complete) {
-      if (img.naturalWidth > 0) markLoaded();
-      else markError();
-      return;
-    }
-
-    frame.classList.add('is-pending');
-    img.addEventListener('load', markLoaded, { once: true });
-    img.addEventListener('error', markError, { once: true });
+    img.addEventListener('load', markLoaded);
+    img.addEventListener('error', markError);
+    if (!img.complete) frame.classList.add('is-pending');
+    else if (img.naturalWidth > 0) markLoaded();
+    else markError();
   });
 }
 
@@ -426,8 +441,8 @@ interface HeatData {
   counts: Record<'articles' | 'diary', { years: number[]; counts: Record<string, number[]> }>;
 }
 
-function renderHeat(mode: 'articles' | 'diary'): void {
-  const grid = document.querySelector<HTMLElement>('#a-heat-grid');
+function renderHeat(root: Document, mode: 'articles' | 'diary'): void {
+  const grid = root.querySelector<HTMLElement>('#a-heat-grid');
   if (!grid?.dataset.heat) return;
 
   let data: HeatData;
@@ -474,8 +489,8 @@ function renderHeat(mode: 'articles' | 'diary'): void {
   grid.innerHTML = html;
 }
 
-function syncArcAnchors(): void {
-  for (const container of document.querySelectorAll<HTMLElement>('#a-arc-articles, #a-arc-diary')) {
+function syncArcAnchors(root: Document): void {
+  for (const container of root.querySelectorAll<HTMLElement>('#a-arc-articles, #a-arc-diary')) {
     const visible = !container.hidden;
     const seen = new Set<string>();
     for (const section of container.querySelectorAll<HTMLElement>('.a-arc-year[data-arc-year]')) {
@@ -496,13 +511,37 @@ function syncArcAnchors(): void {
   }
 }
 
-function initArchive(): void {
-  const grid = document.querySelector<HTMLElement>('#a-heat-grid');
-  if (!grid) return;
-  const switchEl = document.querySelector<HTMLElement>('.a-arc-switch');
-  const mode = switchEl?.dataset.mode === 'diary' ? 'diary' : 'articles';
-  renderHeat(mode);
-  syncArcAnchors();
+function initArchive(root: Document, url: URL): void {
+  const tabs = root.querySelector<HTMLElement>('.a-arc-switch');
+  if (!tabs) return;
+  const requested = url.searchParams.get('mode');
+  const selected = requested === 'diary' || requested === 'articles' ? requested : tabs.dataset.mode;
+  const arcMode = tabs.querySelector<HTMLButtonElement>(`[data-arc-mode="${selected}"]`);
+  if (!arcMode) return;
+  const mode = arcMode.dataset.arcMode === 'diary' ? 'diary' : 'articles';
+  root.querySelectorAll<HTMLButtonElement>('[data-arc-mode]').forEach((button) => {
+    button.setAttribute('aria-pressed', String(button.dataset.arcMode === mode));
+  });
+  const switchEl = arcMode.closest<HTMLElement>('.a-arc-switch');
+  if (switchEl) {
+    switchEl.dataset.mode = mode;
+    const modeButtons = [...switchEl.querySelectorAll<HTMLButtonElement>('[data-arc-mode]')];
+    switchEl.dataset.index = String(modeButtons.indexOf(arcMode));
+  }
+  const articles = root.querySelector<HTMLElement>('#a-arc-articles');
+  const diary = root.querySelector<HTMLElement>('#a-arc-diary');
+  if (articles) articles.hidden = mode !== 'articles';
+  if (diary) diary.hidden = mode !== 'diary';
+  const total = root.querySelector<HTMLElement>('#a-arc-total');
+  const unit = root.querySelector<HTMLElement>('#a-arc-unit');
+  const noun = root.querySelector<HTMLElement>('#a-arc-noun');
+  const range = root.querySelector<HTMLElement>('#a-arc-range');
+  if (total) total.textContent = arcMode.dataset.arcTotal ?? total.textContent;
+  if (unit) unit.textContent = arcMode.dataset.arcUnit ?? unit.textContent;
+  if (noun) noun.textContent = arcMode.dataset.arcNoun ?? noun.textContent;
+  if (range) range.textContent = arcMode.dataset.arcRange ?? range.textContent;
+  syncArcAnchors(root);
+  renderHeat(root, mode);
 }
 
 /**
@@ -635,6 +674,42 @@ function measureDiary(body: HTMLElement): void {
   const collapsed = !toggle.hidden && toggle.getAttribute('aria-expanded') === 'false';
   if (collapsed) preview.style.setProperty('--diary-cut', `${diaryCut(body, top, limit)}px`);
   preview.classList.toggle('is-collapsed', collapsed);
+
+  // inert 不改变元素原本的 tabindex，也能挡住鼠标和脚本聚焦。
+  const edge = preview.getBoundingClientRect().bottom;
+  for (const item of body.querySelectorAll<HTMLElement>(
+    'a[href],button,input,select,textarea,summary,iframe,[controls],[contenteditable],[tabindex],img.a-img,[data-cut-inert]',
+  )) {
+    if (item.inert && !item.hasAttribute('data-cut-inert')) continue;
+    const clipped = collapsed && item.getBoundingClientRect().bottom > edge + 0.5;
+    item.toggleAttribute('data-cut-inert', clipped);
+    item.inert = clipped;
+  }
+}
+
+function setDiaryExpanded(body: HTMLElement, toggle: HTMLButtonElement, expanded: boolean): void {
+  toggle.setAttribute('aria-expanded', String(expanded));
+  const label = toggle.querySelector<HTMLElement>('.a-fold-text');
+  if (label) label.textContent = expanded ? messages.collapse : messages.expand;
+  measureDiary(body);
+}
+
+function revealDiaryTarget(hash: string): void {
+  if (!hash) return;
+  let id: string;
+  try {
+    id = decodeURIComponent(hash.slice(1));
+  } catch {
+    return;
+  }
+  const target = document.getElementById(id);
+  const preview = target?.closest<HTMLElement>('.a-diary-preview.is-collapsed');
+  const body = preview?.querySelector<HTMLElement>('[data-diary-body]');
+  const toggle = preview?.closest('.a-entry')?.querySelector<HTMLButtonElement>('.a-fold-toggle');
+  if (!target || !preview || !body || !toggle) return;
+  if (target.getBoundingClientRect().bottom <= preview.getBoundingClientRect().bottom) return;
+  setDiaryExpanded(body, toggle, true);
+  target.scrollIntoView({ behavior: 'instant', block: 'center' });
 }
 
 let diaryObserver: ResizeObserver | undefined;
@@ -649,7 +724,11 @@ function setupDiaryPreviews(): void {
       if (target instanceof HTMLElement) measureDiary(target);
     }
   });
-  for (const body of bodies) diaryObserver.observe(body);
+  for (const body of bodies) {
+    measureDiary(body);
+    diaryObserver.observe(body);
+  }
+  revealDiaryTarget(location.hash);
 }
 
 function initPage(): void {
@@ -666,7 +745,7 @@ function initPage(): void {
   setupToc();
   setupImages();
   setupGallery();
-  initArchive();
+  initArchive(document, new URL(location.href));
   setupContentEnhancements();
   setupDiaryPreviews();
 }
@@ -715,40 +794,23 @@ function onClick(event: MouseEvent): void {
     const text = entry?.querySelector<HTMLElement>('[data-diary-body]');
     if (text) {
       const collapsed = foldToggle.getAttribute('aria-expanded') === 'true';
-      foldToggle.setAttribute('aria-expanded', String(!collapsed));
-      measureDiary(text);
-      const label = foldToggle.querySelector<HTMLElement>('.a-fold-text');
-      if (label) label.textContent = collapsed ? messages.expand : messages.collapse;
+      const top = foldToggle.getBoundingClientRect().top;
+      setDiaryExpanded(text, foldToggle, !collapsed);
+      if (collapsed) {
+        // 浏览器可能已因文档变短而滚动，只补偿剩余偏移，给下一篇留出空间。
+        const anchor = Math.max(0, Math.min(top, window.innerHeight - 160));
+        window.scrollBy({ top: foldToggle.getBoundingClientRect().top - anchor, behavior: 'instant' });
+      }
     }
     return;
   }
 
   const arcMode = target.closest<HTMLButtonElement>('[data-arc-mode]');
   if (arcMode) {
-    const mode = arcMode.dataset.arcMode === 'diary' ? 'diary' : 'articles';
-    document.querySelectorAll<HTMLButtonElement>('[data-arc-mode]').forEach((button) => {
-      button.setAttribute('aria-pressed', String(button.dataset.arcMode === mode));
-    });
-    const switchEl = arcMode.closest<HTMLElement>('.a-arc-switch');
-    if (switchEl) {
-      switchEl.dataset.mode = mode;
-      const modeButtons = [...switchEl.querySelectorAll<HTMLButtonElement>('[data-arc-mode]')];
-      switchEl.dataset.index = String(modeButtons.indexOf(arcMode));
-    }
-    const articles = document.querySelector<HTMLElement>('#a-arc-articles');
-    const diary = document.querySelector<HTMLElement>('#a-arc-diary');
-    if (articles) articles.hidden = mode !== 'articles';
-    if (diary) diary.hidden = mode !== 'diary';
-    const total = document.querySelector<HTMLElement>('#a-arc-total');
-    const unit = document.querySelector<HTMLElement>('#a-arc-unit');
-    const noun = document.querySelector<HTMLElement>('#a-arc-noun');
-    const range = document.querySelector<HTMLElement>('#a-arc-range');
-    if (total) total.textContent = arcMode.dataset.arcTotal ?? total.textContent;
-    if (unit) unit.textContent = arcMode.dataset.arcUnit ?? unit.textContent;
-    if (noun) noun.textContent = arcMode.dataset.arcNoun ?? noun.textContent;
-    if (range) range.textContent = arcMode.dataset.arcRange ?? range.textContent;
-    syncArcAnchors();
-    renderHeat(mode);
+    const url = new URL(location.href);
+    url.searchParams.set('mode', arcMode.dataset.arcMode ?? 'articles');
+    history.replaceState(history.state, '', url);
+    initArchive(document, url);
     return;
   }
 
@@ -786,6 +848,17 @@ function boot(): void {
   if (!document.documentElement.dataset.daybookBound) {
     document.documentElement.dataset.daybookBound = 'true';
     document.addEventListener('click', onClick);
+    // ClientRouter 的同页跳转不一定触发 hashchange，在其处理前先让目标可见。
+    document.addEventListener(
+      'click',
+      (event) => {
+        if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href^="#"]') : null;
+        if (link && !link.target) revealDiaryTarget(link.hash);
+      },
+      true,
+    );
+    window.addEventListener('hashchange', () => revealDiaryTarget(location.hash));
     document.addEventListener('change', changeStudio);
     window.addEventListener('storage', (event) => {
       if (event.key === STUDIO_KEY || event.key === null) syncStudio();
