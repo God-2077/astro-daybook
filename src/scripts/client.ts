@@ -635,6 +635,42 @@ function measureDiary(body: HTMLElement): void {
   const collapsed = !toggle.hidden && toggle.getAttribute('aria-expanded') === 'false';
   if (collapsed) preview.style.setProperty('--diary-cut', `${diaryCut(body, top, limit)}px`);
   preview.classList.toggle('is-collapsed', collapsed);
+
+  // inert 不改变元素原本的 tabindex，也能挡住鼠标和脚本聚焦。
+  const edge = preview.getBoundingClientRect().bottom;
+  for (const item of body.querySelectorAll<HTMLElement>(
+    'a[href],button,input,select,textarea,summary,iframe,[controls],[contenteditable],[tabindex],img.a-img,[data-cut-inert]',
+  )) {
+    if (item.inert && !item.hasAttribute('data-cut-inert')) continue;
+    const clipped = collapsed && item.getBoundingClientRect().bottom > edge + 0.5;
+    item.toggleAttribute('data-cut-inert', clipped);
+    item.inert = clipped;
+  }
+}
+
+function setDiaryExpanded(body: HTMLElement, toggle: HTMLButtonElement, expanded: boolean): void {
+  toggle.setAttribute('aria-expanded', String(expanded));
+  const label = toggle.querySelector<HTMLElement>('.a-fold-text');
+  if (label) label.textContent = expanded ? messages.collapse : messages.expand;
+  measureDiary(body);
+}
+
+function revealDiaryTarget(hash: string): void {
+  if (!hash) return;
+  let id: string;
+  try {
+    id = decodeURIComponent(hash.slice(1));
+  } catch {
+    return;
+  }
+  const target = document.getElementById(id);
+  const preview = target?.closest<HTMLElement>('.a-diary-preview.is-collapsed');
+  const body = preview?.querySelector<HTMLElement>('[data-diary-body]');
+  const toggle = preview?.closest('.a-entry')?.querySelector<HTMLButtonElement>('.a-fold-toggle');
+  if (!target || !preview || !body || !toggle) return;
+  if (target.getBoundingClientRect().bottom <= preview.getBoundingClientRect().bottom) return;
+  setDiaryExpanded(body, toggle, true);
+  target.scrollIntoView({ behavior: 'instant', block: 'center' });
 }
 
 let diaryObserver: ResizeObserver | undefined;
@@ -649,7 +685,11 @@ function setupDiaryPreviews(): void {
       if (target instanceof HTMLElement) measureDiary(target);
     }
   });
-  for (const body of bodies) diaryObserver.observe(body);
+  for (const body of bodies) {
+    measureDiary(body);
+    diaryObserver.observe(body);
+  }
+  revealDiaryTarget(location.hash);
 }
 
 function initPage(): void {
@@ -715,10 +755,7 @@ function onClick(event: MouseEvent): void {
     const text = entry?.querySelector<HTMLElement>('[data-diary-body]');
     if (text) {
       const collapsed = foldToggle.getAttribute('aria-expanded') === 'true';
-      foldToggle.setAttribute('aria-expanded', String(!collapsed));
-      measureDiary(text);
-      const label = foldToggle.querySelector<HTMLElement>('.a-fold-text');
-      if (label) label.textContent = collapsed ? messages.expand : messages.collapse;
+      setDiaryExpanded(text, foldToggle, !collapsed);
     }
     return;
   }
@@ -786,6 +823,17 @@ function boot(): void {
   if (!document.documentElement.dataset.daybookBound) {
     document.documentElement.dataset.daybookBound = 'true';
     document.addEventListener('click', onClick);
+    // ClientRouter 的同页跳转不一定触发 hashchange，在其处理前先让目标可见。
+    document.addEventListener(
+      'click',
+      (event) => {
+        if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href^="#"]') : null;
+        if (link && !link.target) revealDiaryTarget(link.hash);
+      },
+      true,
+    );
+    window.addEventListener('hashchange', () => revealDiaryTarget(location.hash));
     document.addEventListener('change', changeStudio);
     window.addEventListener('storage', (event) => {
       if (event.key === STUDIO_KEY || event.key === null) syncStudio();
