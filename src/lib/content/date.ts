@@ -26,9 +26,21 @@ function invalid(file: string, field: string, value: unknown, reason: string): n
  * 不带时区的值使用 `timeZone` 解释，带偏移量时保留其绝对时刻。
  */
 export function parseContentDate(value: unknown, timeZone: string, file: string, field: string): Date {
+  return parseContentDateWithPrecision(value, timeZone, file, field).date;
+}
+
+/** 在日期归一化前区分纯日期和显式午夜，两者可以对应同一时刻。 */
+export function parseContentDateWithPrecision(
+  value: unknown,
+  timeZone: string,
+  file: string,
+  field: string,
+): { date: Date; hasExplicitTime: boolean } {
   if (value instanceof Date) {
     if (!isValid(value)) invalid(file, field, value, '不是有效日期');
-    return value;
+    // Date 已丢失原始精度，仅站点当地的整点午夜按纯日期兼容。
+    const { hour, minute, second } = zonedParts(value, timeZone);
+    return { date: value, hasExplicitTime: hour !== 0 || minute !== 0 || second !== 0 || value.getMilliseconds() !== 0 };
   }
   if (typeof value !== 'string') {
     invalid(file, field, value, '必须是日期字符串');
@@ -54,7 +66,7 @@ export function parseContentDate(value: unknown, timeZone: string, file: string,
     const local = `${yearText}-${monthText}-${dayText}T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:${String(second).padStart(2, '0')}`;
     const date = fromZonedTime(local, timeZone);
     if (!isValid(date)) invalid(file, field, value, `无法按 ${timeZone} 解析`);
-    return date;
+    return { date, hasExplicitTime: naive[4] !== undefined };
   }
 
   const offset = OFFSET_RE.exec(raw);
@@ -62,7 +74,7 @@ export function parseContentDate(value: unknown, timeZone: string, file: string,
     const normalized = raw.replace(' ', 'T');
     const date = new Date(normalized);
     if (!isValid(date)) invalid(file, field, value, '不是有效日期');
-    return date;
+    return { date, hasExplicitTime: true };
   }
 
   invalid(file, field, value, '格式不支持（应为 YYYY-MM-DD、YYYY-MM-DD HH:mm:ss 或带偏移量的 ISO 8601）');

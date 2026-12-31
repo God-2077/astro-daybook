@@ -32,6 +32,7 @@ test('Cap protects summaries, untitled archive excerpts and full-text RSS', () =
     data: {
       title: '',
       date: new Date('2026-10-28'),
+      hasExplicitTime: false,
       slug: 'rain',
       comments: true,
       pin: false,

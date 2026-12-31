@@ -7,6 +7,7 @@ export type HideFrom = 'home' | 'rss' | 'archive' | 'search' | 'tag' | 'category
 export interface ContentDataBase {
   title: string;
   date: Date;
+  hasExplicitTime: boolean;
   updated?: Date;
   description?: string;
   slug: string;
