@@ -755,7 +755,13 @@ function onClick(event: MouseEvent): void {
     const text = entry?.querySelector<HTMLElement>('[data-diary-body]');
     if (text) {
       const collapsed = foldToggle.getAttribute('aria-expanded') === 'true';
+      const top = foldToggle.getBoundingClientRect().top;
       setDiaryExpanded(text, foldToggle, !collapsed);
+      if (collapsed) {
+        // 浏览器可能已因文档变短而滚动，只补偿剩余偏移，给下一篇留出空间。
+        const anchor = Math.max(0, Math.min(top, window.innerHeight - 160));
+        window.scrollBy({ top: foldToggle.getBoundingClientRect().top - anchor, behavior: 'instant' });
+      }
     }
     return;
   }
