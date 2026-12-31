@@ -100,8 +100,9 @@ function setupThemeWatcher(): void {
  * 在交换前把新文档的主题预设好，交换后立即重新套用（不写回 localStorage）。
  */
 function prepareNextDocument(event: Event): void {
-  const next = (event as Event & { newDocument?: Document }).newDocument;
-  if (!next) return;
+  const { newDocument: next, to } = event as Event & { newDocument: Document; to: URL };
+  // ClientRouter 在交换 DOM 后立即恢复滚动，提前生成对应月份锚点和列表高度。
+  initArchive(next, to);
   const preference = readThemePreference();
   const theme = resolveTheme(preference);
   next.documentElement.classList.toggle('dark', theme === 'dark');
@@ -426,8 +427,8 @@ interface HeatData {
   counts: Record<'articles' | 'diary', { years: number[]; counts: Record<string, number[]> }>;
 }
 
-function renderHeat(mode: 'articles' | 'diary'): void {
-  const grid = document.querySelector<HTMLElement>('#a-heat-grid');
+function renderHeat(root: Document, mode: 'articles' | 'diary'): void {
+  const grid = root.querySelector<HTMLElement>('#a-heat-grid');
   if (!grid?.dataset.heat) return;
 
   let data: HeatData;
@@ -474,8 +475,8 @@ function renderHeat(mode: 'articles' | 'diary'): void {
   grid.innerHTML = html;
 }
 
-function syncArcAnchors(): void {
-  for (const container of document.querySelectorAll<HTMLElement>('#a-arc-articles, #a-arc-diary')) {
+function syncArcAnchors(root: Document): void {
+  for (const container of root.querySelectorAll<HTMLElement>('#a-arc-articles, #a-arc-diary')) {
     const visible = !container.hidden;
     const seen = new Set<string>();
     for (const section of container.querySelectorAll<HTMLElement>('.a-arc-year[data-arc-year]')) {
@@ -496,13 +497,37 @@ function syncArcAnchors(): void {
   }
 }
 
-function initArchive(): void {
-  const grid = document.querySelector<HTMLElement>('#a-heat-grid');
-  if (!grid) return;
-  const switchEl = document.querySelector<HTMLElement>('.a-arc-switch');
-  const mode = switchEl?.dataset.mode === 'diary' ? 'diary' : 'articles';
-  renderHeat(mode);
-  syncArcAnchors();
+function initArchive(root: Document, url: URL): void {
+  const tabs = root.querySelector<HTMLElement>('.a-arc-switch');
+  if (!tabs) return;
+  const requested = url.searchParams.get('mode');
+  const selected = requested === 'diary' || requested === 'articles' ? requested : tabs.dataset.mode;
+  const arcMode = tabs.querySelector<HTMLButtonElement>(`[data-arc-mode="${selected}"]`);
+  if (!arcMode) return;
+  const mode = arcMode.dataset.arcMode === 'diary' ? 'diary' : 'articles';
+  root.querySelectorAll<HTMLButtonElement>('[data-arc-mode]').forEach((button) => {
+    button.setAttribute('aria-pressed', String(button.dataset.arcMode === mode));
+  });
+  const switchEl = arcMode.closest<HTMLElement>('.a-arc-switch');
+  if (switchEl) {
+    switchEl.dataset.mode = mode;
+    const modeButtons = [...switchEl.querySelectorAll<HTMLButtonElement>('[data-arc-mode]')];
+    switchEl.dataset.index = String(modeButtons.indexOf(arcMode));
+  }
+  const articles = root.querySelector<HTMLElement>('#a-arc-articles');
+  const diary = root.querySelector<HTMLElement>('#a-arc-diary');
+  if (articles) articles.hidden = mode !== 'articles';
+  if (diary) diary.hidden = mode !== 'diary';
+  const total = root.querySelector<HTMLElement>('#a-arc-total');
+  const unit = root.querySelector<HTMLElement>('#a-arc-unit');
+  const noun = root.querySelector<HTMLElement>('#a-arc-noun');
+  const range = root.querySelector<HTMLElement>('#a-arc-range');
+  if (total) total.textContent = arcMode.dataset.arcTotal ?? total.textContent;
+  if (unit) unit.textContent = arcMode.dataset.arcUnit ?? unit.textContent;
+  if (noun) noun.textContent = arcMode.dataset.arcNoun ?? noun.textContent;
+  if (range) range.textContent = arcMode.dataset.arcRange ?? range.textContent;
+  syncArcAnchors(root);
+  renderHeat(root, mode);
 }
 
 /**
@@ -706,7 +731,7 @@ function initPage(): void {
   setupToc();
   setupImages();
   setupGallery();
-  initArchive();
+  initArchive(document, new URL(location.href));
   setupContentEnhancements();
   setupDiaryPreviews();
 }
@@ -768,30 +793,10 @@ function onClick(event: MouseEvent): void {
 
   const arcMode = target.closest<HTMLButtonElement>('[data-arc-mode]');
   if (arcMode) {
-    const mode = arcMode.dataset.arcMode === 'diary' ? 'diary' : 'articles';
-    document.querySelectorAll<HTMLButtonElement>('[data-arc-mode]').forEach((button) => {
-      button.setAttribute('aria-pressed', String(button.dataset.arcMode === mode));
-    });
-    const switchEl = arcMode.closest<HTMLElement>('.a-arc-switch');
-    if (switchEl) {
-      switchEl.dataset.mode = mode;
-      const modeButtons = [...switchEl.querySelectorAll<HTMLButtonElement>('[data-arc-mode]')];
-      switchEl.dataset.index = String(modeButtons.indexOf(arcMode));
-    }
-    const articles = document.querySelector<HTMLElement>('#a-arc-articles');
-    const diary = document.querySelector<HTMLElement>('#a-arc-diary');
-    if (articles) articles.hidden = mode !== 'articles';
-    if (diary) diary.hidden = mode !== 'diary';
-    const total = document.querySelector<HTMLElement>('#a-arc-total');
-    const unit = document.querySelector<HTMLElement>('#a-arc-unit');
-    const noun = document.querySelector<HTMLElement>('#a-arc-noun');
-    const range = document.querySelector<HTMLElement>('#a-arc-range');
-    if (total) total.textContent = arcMode.dataset.arcTotal ?? total.textContent;
-    if (unit) unit.textContent = arcMode.dataset.arcUnit ?? unit.textContent;
-    if (noun) noun.textContent = arcMode.dataset.arcNoun ?? noun.textContent;
-    if (range) range.textContent = arcMode.dataset.arcRange ?? range.textContent;
-    syncArcAnchors();
-    renderHeat(mode);
+    const url = new URL(location.href);
+    url.searchParams.set('mode', arcMode.dataset.arcMode ?? 'articles');
+    history.replaceState(history.state, '', url);
+    initArchive(document, url);
     return;
   }
 
