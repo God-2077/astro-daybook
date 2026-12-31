@@ -3433,6 +3433,11 @@ a.a-drawer-link[aria-current]::after {
   .a-heat { margin-top: 22px; }
   .a-heat-months, .a-heat-row { grid-template-columns: 1.75rem repeat(12, minmax(0, 1fr)); gap: 4px; }
   .a-heat-cell { height: auto; aspect-ratio: 1 / 1; }
+  /* 平分格间空白，扩大触摸范围，色块本身仍按原网格绘制。 */
+  @media (pointer: coarse) {
+    a.a-heat-cell { margin: -2px; }
+    a.a-heat-cell::before { inset: 2px; }
+  }
   .a-heat-months { font-size: 9px; }
   .a-heat-year { font-size: 9.5px; padding-right: 2px; }
   .a-arc-year-num { font-size: 21px; }
