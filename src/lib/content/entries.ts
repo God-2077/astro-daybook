@@ -3,7 +3,7 @@ import { siteConfig } from '../../config/site';
 import type { AnyEntry, ContentCollection, DailyData, DailyEntry, HideFrom, PostData, PostEntry } from '../../types/content';
 import { ContentError, ProjectError } from '../errors';
 import { isProtected } from './access';
-import { parseContentDate } from './date';
+import { parseContentDate, parseContentDateWithPrecision } from './date';
 import { contentFormat } from './format';
 import { pageUrl } from './page-url';
 import { contentBase, relativePathForCollection } from './paths';
@@ -89,7 +89,7 @@ function resolveCommon(
   const title = typeof source.data.title === 'string' ? source.data.title.trim() : '';
 
   const rawDate = raw.date ?? source.data.date;
-  const date = parseContentDate(rawDate, siteConfig.timezone, filePath, field('date'));
+  const { date, hasExplicitTime } = parseContentDateWithPrecision(rawDate, siteConfig.timezone, filePath, field('date'));
   const rawUpdated = raw.updated ?? source.data.updated;
   const updated =
     rawUpdated === undefined || rawUpdated === null || rawUpdated === ''
@@ -111,6 +111,7 @@ function resolveCommon(
   return {
     title,
     date,
+    hasExplicitTime,
     updated,
     description: descriptionValue || undefined,
     slug,

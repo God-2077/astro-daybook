@@ -42,7 +42,7 @@ const pad = (value: number) => String(value).padStart(2, '0');
 const rendered = await Promise.all(
   entries.map(async (entry) => {
     const parts = zonedParts(entry.data.date, siteConfig.timezone);
-    const time = parts.hour || parts.minute ? `${pad(parts.hour)}:${pad(parts.minute)}` : undefined;
+    const time = entry.data.hasExplicitTime ? `${pad(parts.hour)}:${pad(parts.minute)}` : undefined;
     // 密码日记只在详情页渲染正文，无论是否同时开启 Cap。
     return { entry, rendered: entry.data.password ? null : await renderEntry(entry), parts, time };
   }),
