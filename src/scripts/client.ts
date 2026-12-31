@@ -205,25 +205,39 @@ function setupImages(): void {
     if (!frame || frame.dataset.imgBound === 'true') return;
     frame.dataset.imgBound = 'true';
 
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'a-image-retry';
+    retry.addEventListener('click', () => {
+      if (retry.getAttribute('aria-busy') === 'true') return;
+      retry.setAttribute('aria-busy', 'true');
+      retry.textContent = messages.loading;
+      // 失败态图片不可见，显式重试不等待 lazy 进入视口。
+      img.loading = 'eager';
+      img.setAttribute('src', img.src);
+    });
+
     const markLoaded = () => {
-      frame.classList.remove('is-pending');
+      frame.classList.remove('is-pending', 'is-error');
       frame.classList.add('is-loaded');
+      if (retry === document.activeElement) img.focus({ preventScroll: true });
+      retry.remove();
     };
     const markError = () => {
-      frame.classList.remove('is-pending');
+      frame.classList.remove('is-pending', 'is-loaded');
       frame.classList.add('is-error');
-      frame.dataset.imgAlt = img.alt || messages.imageFailed;
+      retry.removeAttribute('aria-busy');
+      retry.textContent = [messages.imageFailed, img.alt.trim(), messages.retry].filter(Boolean).join(' · ');
+      if (!retry.isConnected) frame.append(retry);
+      const body = frame.closest<HTMLElement>('[data-diary-body]');
+      if (body) measureDiary(body);
     };
 
-    if (img.complete) {
-      if (img.naturalWidth > 0) markLoaded();
-      else markError();
-      return;
-    }
-
-    frame.classList.add('is-pending');
-    img.addEventListener('load', markLoaded, { once: true });
-    img.addEventListener('error', markError, { once: true });
+    img.addEventListener('load', markLoaded);
+    img.addEventListener('error', markError);
+    if (!img.complete) frame.classList.add('is-pending');
+    else if (img.naturalWidth > 0) markLoaded();
+    else markError();
   });
 }
 

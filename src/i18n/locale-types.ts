@@ -60,6 +60,7 @@ export interface ClientMessages {
   loading: string;
   slow: string;
   loaded: string;
+  retry: string;
   imageFailed: string;
   expand: string;
   collapse: string;

@@ -2086,19 +2086,24 @@ html[data-view|="detail"] body > main { flex-grow: 1; }
 }
 .a-frame.is-pending img { opacity: 0; }
 .a-frame.is-loaded img { opacity: 1; }
-.a-frame.is-error::after {
-  content: attr(data-img-alt);
-  position: absolute;
-  inset: 0;
+.a-frame.is-error img { display: none; }
+.a-frame.is-error {
   display: grid;
-  place-items: center;
-  padding: 16px;
+  align-items: stretch;
+  min-height: 80px;
+}
+.a-image-retry {
+  min-height: 44px;
+  padding: 8px;
+  border: 0;
+  background: transparent;
   color: hsl(var(--muted-foreground));
   font-size: 12px;
-  letter-spacing: .04em;
-  text-align: center;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  cursor: pointer;
 }
-.a-frame.is-error img { opacity: 0; }
+.a-image-retry:focus-visible { outline-offset: -2px; }
 /* Figure 组件自带宽高：骨架直接用图片本身占位，加载前后高度一致，不产生跳版。 */
 .a-frame--sized.is-pending { aspect-ratio: auto; }
 

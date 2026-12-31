@@ -15,6 +15,7 @@ export function getClientMessages(lang: SiteLang): ClientMessages {
     loading: translate(lang, 'client.loading'),
     slow: translate(lang, 'client.slow'),
     loaded: translate(lang, 'client.loaded'),
+    retry: translate(lang, 'cap.retry'),
     imageFailed: translate(lang, 'client.imageFailed'),
     expand: translate(lang, 'common.expand'),
     collapse: translate(lang, 'common.collapse'),

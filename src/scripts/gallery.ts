@@ -71,7 +71,9 @@ function ensureStyles(): void {
 }
 
 function collectImages(): HTMLImageElement[] {
-  return Array.from(document.querySelectorAll<HTMLImageElement>(GALLERY_SELECTOR));
+  return Array.from(document.querySelectorAll<HTMLImageElement>(GALLERY_SELECTOR)).filter(
+    (img) => !img.closest('.is-error') && (!img.complete || img.naturalWidth > 0),
+  );
 }
 
 /** alt 当纯文本用：lightGallery 的图注走 innerHTML，先转义再加进 `subHtml`。 */
@@ -194,6 +196,8 @@ function createGallery(images: HTMLImageElement[]): LightGallery {
 
 function openAt(img: HTMLImageElement): void {
   const images = collectImages();
+  const index = images.indexOf(img);
+  if (index < 0 || !img.naturalWidth) return;
   let gallery = instance;
   if (gallery) {
     // 解锁后的加密正文可能新增图片：每次打开前同步一份最新条目。
@@ -203,7 +207,7 @@ function openAt(img: HTMLImageElement): void {
   }
   const toggle = document.querySelector<HTMLElement>(`.lg-container .${THUMB_TOGGLE_CLASS}`);
   if (toggle) toggle.hidden = images.length < 2;
-  gallery.openGallery(Math.max(0, images.indexOf(img)), img);
+  gallery.openGallery(index, img);
   applyThumbsHidden();
 }
 
