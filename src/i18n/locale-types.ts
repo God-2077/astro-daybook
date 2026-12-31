@@ -96,6 +96,7 @@ export interface SearchMessages {
   empty: string;
   counts: string;
   viewAllOne: string;
+  loadMore: string;
   viewAllOther: string;
   untitled: string;
 }

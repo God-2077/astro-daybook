@@ -30,6 +30,7 @@ export function getSearchMessages(lang: SiteLang, diaryLabel: string): SearchMes
     empty: t('search.empty'),
     counts: t('search.counts', { diary: diaryLabel }),
     viewAllOne: t('search.viewAllOne'),
+    loadMore: t('search.loadMore'),
     viewAllOther: t('search.viewAllOther'),
     untitled: t('search.untitled'),
   };

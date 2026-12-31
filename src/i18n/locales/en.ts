@@ -225,6 +225,7 @@ const messages = {
   'search.empty': 'Nothing found. Try another word.',
   'search.counts': '{diary} {daily} · Articles {post} · Pages {page}',
   'search.viewAllOne': 'View all {count} result',
+  'search.loadMore': 'Load more',
   'search.viewAllOther': 'View all {count} results',
   'search.untitled': 'Untitled',
 

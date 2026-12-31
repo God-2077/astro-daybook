@@ -15,8 +15,15 @@ interface PagefindResult {
 }
 
 interface Pagefind {
+  filters: () => Promise<unknown>;
   options: (options: Record<string, unknown>) => void;
-  search: (query: string) => Promise<{ results: PagefindResult[] }>;
+  search: (
+    query: string,
+    options?: { filters: { type: string } },
+  ) => Promise<{
+    results: PagefindResult[];
+    filters: { type?: Record<string, number> };
+  }>;
 }
 
 const TABS = ['all', 'daily', 'post', 'page'] as const;
@@ -27,9 +34,11 @@ let pagefindPromise: Promise<Pagefind> | null = null;
 
 function loadPagefind(): Promise<Pagefind> {
   pagefindPromise ??= import(/* @vite-ignore */ `${import.meta.env.BASE_URL}pagefind/pagefind.js`)
-    .then((module) => {
+    .then(async (module) => {
       const pagefind = module as unknown as Pagefind;
       pagefind.options({ excerptLength: 24 });
+      // Pagefind 按需加载筛选索引。首次查询前加载一次，才能拿到完整类型计数。
+      await pagefind.filters();
       return pagefind;
     })
     .catch((error: unknown) => {
@@ -60,14 +69,8 @@ function syncToggleButtons(expanded: boolean) {
   });
 }
 
-function countByKind(results: PagefindResultData[]): Record<ResultKind, number> {
-  const counts: Record<ResultKind, number> = { all: results.length, daily: 0, post: 0, page: 0 };
-  for (const result of results) {
-    const kind = result.meta.type;
-    if (kind === 'daily' || kind === 'post' || kind === 'page') counts[kind] += 1;
-  }
-  return counts;
-}
+const BATCH_SIZE = 18;
+const emptyCounts = { all: 0, daily: 0, post: 0, page: 0 };
 
 /** §6.11 空态线稿：放大镜 + 便签，沿用原型笔触。 */
 function SearchSketch() {
@@ -104,6 +107,9 @@ export default function SearchPanel({ messages }: SearchPanelProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<PagefindResultData[]>([]);
+  const [counts, setCounts] = useState(emptyCounts);
+  const [more, setMore] = useState<(() => void) | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [tab, setTab] = useState<ResultKind>('all');
@@ -216,6 +222,8 @@ export default function SearchPanel({ messages }: SearchPanelProps) {
   }, [open]);
 
   useEffect(() => {
+    setMore(null);
+    setLoadingMore(false);
     if (!open) return;
     const text = query.trim();
     if (!text) {
@@ -232,14 +240,31 @@ export default function SearchPanel({ messages }: SearchPanelProps) {
     const timer = window.setTimeout(async () => {
       try {
         const pagefind = await loadPagefind();
+        if (cancelled) return;
         const search = await pagefind.search(text);
-        const data = await Promise.all(search.results.slice(0, 18).map((result) => result.data()));
-        if (!cancelled) setResults(data);
+        if (cancelled) return;
+        const types = search.filters.type;
+        setCounts({ all: search.results.length, daily: types?.daily ?? 0, post: types?.post ?? 0, page: types?.page ?? 0 });
+        const hits = tab === 'all' ? search.results : (await pagefind.search(text, { filters: { type: tab } })).results;
+        if (cancelled) return;
+
+        const loadBatch = async (start: number) => {
+          if (start) setLoadingMore(true);
+          try {
+            const batch = await Promise.all(hits.slice(start, start + BATCH_SIZE).map((hit) => hit.data()));
+            if (cancelled) return;
+            setResults((previous) => (start ? [...previous, ...batch] : batch));
+            const next = start + batch.length;
+            setMore(next < hits.length ? () => () => loadBatch(next) : null);
+          } catch {
+            if (!cancelled) setError(messages.error);
+          } finally {
+            if (!cancelled) setLoadingMore(false);
+          }
+        };
+        await loadBatch(0);
       } catch {
-        if (!cancelled) {
-          setError(messages.error);
-          setResults([]);
-        }
+        if (!cancelled) setError(messages.error);
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -249,14 +274,8 @@ export default function SearchPanel({ messages }: SearchPanelProps) {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [query, open, messages.error]);
+  }, [query, open, tab, messages.error]);
 
-  const filtered = results.filter((result) => {
-    const kind = result.meta.type ?? '';
-    return tab === 'all' ? true : kind === tab;
-  });
-
-  const counts = countByKind(results);
   const hasQuery = query.trim().length > 0;
   const showCounts = hasQuery && !loading && !error;
   const hasTabFilter = tab !== 'all';
@@ -292,7 +311,7 @@ export default function SearchPanel({ messages }: SearchPanelProps) {
     : loading
       ? messages.loading
       : hasQuery
-        ? format(filtered.length === 1 ? messages.countOne : messages.countOther, { count: filtered.length })
+        ? format(counts[tab] === 1 ? messages.countOne : messages.countOther, { count: counts[tab] })
         : '';
 
   return (
@@ -431,7 +450,7 @@ export default function SearchPanel({ messages }: SearchPanelProps) {
                 </div>
               ))}
             </div>
-          ) : filtered.length === 0 ? (
+          ) : results.length === 0 ? (
             <div className="a-search-state a-search-state--empty" id="a-search-empty">
               <SearchSketch />
               <p className="a-search-state-title">{messages.empty}</p>
@@ -449,25 +468,32 @@ export default function SearchPanel({ messages }: SearchPanelProps) {
               )}
             </div>
           ) : (
-            <ol className="a-search-results">
-              {filtered.map((result) => (
-                <li className="a-search-result-item" key={result.url}>
-                  <a className="a-search-result" href={toSitePath(result.url)}>
-                    <span className="a-search-result-head">
-                      <span className="a-search-result-kind">{kindLabel(result.meta.type, messages)}</span>
-                      {result.meta.date && <time className="a-search-result-date">{result.meta.date}</time>}
-                    </span>
-                    <span className="a-search-result-title-row">
-                      <span className="a-search-result-title">{result.meta.title ?? messages.untitled}</span>
-                      <svg className="a-ico a-search-result-arrow" aria-hidden="true" focusable="false">
-                        <use href="#i-arrow-right" />
-                      </svg>
-                    </span>
-                    <span className="a-search-result-excerpt" dangerouslySetInnerHTML={{ __html: result.excerpt }} />
-                  </a>
-                </li>
-              ))}
-            </ol>
+            <>
+              <ol className="a-search-results">
+                {results.map((result) => (
+                  <li className="a-search-result-item" key={result.url}>
+                    <a className="a-search-result" href={toSitePath(result.url)}>
+                      <span className="a-search-result-head">
+                        <span className="a-search-result-kind">{kindLabel(result.meta.type, messages)}</span>
+                        {result.meta.date && <time className="a-search-result-date">{result.meta.date}</time>}
+                      </span>
+                      <span className="a-search-result-title-row">
+                        <span className="a-search-result-title">{result.meta.title ?? messages.untitled}</span>
+                        <svg className="a-ico a-search-result-arrow" aria-hidden="true" focusable="false">
+                          <use href="#i-arrow-right" />
+                        </svg>
+                      </span>
+                      <span className="a-search-result-excerpt" dangerouslySetInnerHTML={{ __html: result.excerpt }} />
+                    </a>
+                  </li>
+                ))}
+              </ol>
+              {more && (
+                <button type="button" className="a-search-empty-reset a-search-more" disabled={loadingMore} onClick={more}>
+                  {loadingMore ? messages.loading : messages.loadMore}
+                </button>
+              )}
+            </>
           )}
         </div>
       </div>
