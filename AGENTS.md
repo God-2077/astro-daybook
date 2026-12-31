@@ -67,6 +67,8 @@ astro.config.ts  markdown 管线、env schema、集成、alias `@` → `src`；�
 
 路由（`src/pages`）：`/`、`/page/[page]`、`/posts`、`/posts/page/[page]`、`/[...slug]`（日记/文章详情）、`/[...page]`（`content/pages` 独立页面，如 `/music`）、`/panel`（仅启用 Studio 时）、`/about`、`/friends`、`/archives`、`/categories`(+`/[category]`)、`/tags`(+`/[tag]`)、`/404`，以及 `feed.xml` / `feed-diary.xml` / `feed-posts.xml`、`sitemap.xml`、`robots.txt`。
 
+订阅由 `[feed].xml.ts` 按总开关和子开关生成。导航校验使用可见条目、实际分页和已启用的订阅路径。
+
 数据流：当前模式的内容根（默认 `src/content/`，内容模式为 `CONTENT_REPO`）里的 frontmatter 经 Zod 校验 → `src/lib/content/` 解析、排序、筛选 → `src/pages/` 在构建期取数并渲染 Astro 模板 → 静态 HTML + 少量交互岛 → Pagefind 对 `dist/` 建立索引。
 
 约定：

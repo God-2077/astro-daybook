@@ -2,6 +2,8 @@ import { getCollection } from 'astro:content';
 import { siteConfig } from '../../config/site';
 import type { AnyEntry, ContentCollection, DailyData, DailyEntry, HideFrom, PostData, PostEntry } from '../../types/content';
 import { ContentError, ProjectError } from '../errors';
+import { feedRoutes } from '../feed-routes';
+import { pageHref, totalPagesFor } from '../pagination';
 import { isProtected } from './access';
 import { parseContentDate } from './date';
 import { contentFormat } from './format';
@@ -255,10 +257,6 @@ export function taxonomySlug(kind: 'categories' | 'tags', name: string): string 
   return mappedSlug(siteConfig.taxonomy[kind] ?? {}, name);
 }
 
-export function taxonomyHref(kind: 'categories' | 'tags', name: string): string {
-  return `/${kind}/${taxonomySlug(kind, name)}`;
-}
-
 function visibleTaxonomy(entries: AnyEntry[], kind: 'categories' | 'tags') {
   const surface = kind === 'categories' ? 'category' : 'tag';
   const groups = entries.flatMap((entry) =>
@@ -318,29 +316,41 @@ async function validateEntries(entries: AnyEntry[]): Promise<void> {
     (await getCollection('pagesCollection')).filter((page) => !page.data.draft || isDev()).map((page) => pageUrl(page.id)),
   );
 
-  validateNavLinks(entries, byUrl, pageUrls);
+  validateNavLinks(entries, pageUrls);
 }
 
-function validateNavLinks(entries: AnyEntry[], byUrl: Map<string, AnyEntry>, pageUrls: Set<string>): void {
-  const taxonomyRoutes = new Set<string>();
-  for (const entry of entries) {
-    if (entry.collection !== 'post') continue;
-    for (const name of entry.data.categories) taxonomyRoutes.add(taxonomyHref('categories', name));
-    for (const name of entry.data.tags) taxonomyRoutes.add(taxonomyHref('tags', name));
+function validateNavLinks(entries: AnyEntry[], routes: Set<string>): void {
+  for (const path of FIXED_ROUTES) {
+    if (path.endsWith('.xml') || path === '/robots.txt') continue;
+    routes.add(path);
   }
-
-  const routeExists = (link: string): boolean => {
-    if (FIXED_ROUTES.has(link) || byUrl.has(link) || taxonomyRoutes.has(link) || pageUrls.has(link)) return true;
-    if (/^\/page\/\d+$/.test(link) || /^\/posts\/page\/\d+$/.test(link)) return true;
-    return false;
-  };
+  if (siteConfig.sitemap.enabled) routes.add('/sitemap.xml');
+  if (siteConfig.robots.enabled) routes.add('/robots.txt');
+  for (const feed of feedRoutes(siteConfig.rss)) routes.add(feed.path);
+  for (const entry of entries) {
+    if (!entry.data.draft || isDev()) routes.add(entry.url);
+  }
+  for (const kind of ['categories', 'tags'] as const) {
+    for (const { href } of visibleTaxonomy(entries, kind)) {
+      routes.add(href);
+      routes.add(decodeURIComponent(href));
+    }
+  }
+  for (const [base, collection, surface] of [
+    ['/', 'daily', 'home'],
+    ['/posts', 'post', 'posts'],
+  ] as const) {
+    const count = entries.filter((entry) => entry.collection === collection && isVisible(entry, surface)).length;
+    const pages = totalPagesFor(count, siteConfig.pagination[collection]);
+    for (let page = 2; page <= pages; page++) routes.add(pageHref(base, page));
+  }
 
   const check = (item: { title?: string; link: string }): void => {
     if (/^https?:\/\//i.test(item.link)) return;
     if (!item.link.startsWith('/')) {
       throw new ProjectError(`导航链接 ${item.link} 必须以 / 开头`, 'src/config/site.ts');
     }
-    if (!routeExists(item.link)) {
+    if (!routes.has(item.link)) {
       const label = item.title ? `（${item.title}）` : '';
       throw new ProjectError(`导航链接 ${item.link}${label}没有对应路由；请修正链接或先创建页面`, 'src/config/site.ts');
     }
