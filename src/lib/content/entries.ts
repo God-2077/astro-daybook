@@ -9,6 +9,7 @@ import { pageUrl } from './page-url';
 import { contentBase, relativePathForCollection } from './paths';
 import { hasCapBlocks } from './public-markdown';
 import { readRawFrontmatter } from './raw';
+import { mappedSlug, taxonomyItems, uniqueNames } from './taxonomy';
 
 export const RESERVED_PREFIXES = ['/page/', '/posts/page/', '/categories/', '/tags/'];
 export const FIXED_ROUTES = new Set([
@@ -155,18 +156,8 @@ async function loadCollection(collection: ContentCollection): Promise<AnyEntry[]
 
       const postData: PostData = {
         ...common,
-        categories: Array.isArray(source.data.categories)
-          ? source.data.categories
-              .filter((item): item is string => typeof item === 'string')
-              .map((item) => item.trim())
-              .filter(Boolean)
-          : [],
-        tags: Array.isArray(source.data.tags)
-          ? source.data.tags
-              .filter((item): item is string => typeof item === 'string')
-              .map((item) => item.trim())
-              .filter(Boolean)
-          : [],
+        categories: uniqueNames(source.data.categories),
+        tags: uniqueNames(source.data.tags),
         keywords: Array.isArray(source.data.keywords)
           ? source.data.keywords
               .filter((item): item is string => typeof item === 'string')
@@ -261,27 +252,23 @@ export async function getEntryByUrl(url: string): Promise<AnyEntry | undefined> 
 }
 
 export function taxonomySlug(kind: 'categories' | 'tags', name: string): string {
-  return siteConfig.taxonomy[kind]?.[name] ?? encodeURIComponent(name);
+  return mappedSlug(siteConfig.taxonomy[kind] ?? {}, name);
 }
 
 export function taxonomyHref(kind: 'categories' | 'tags', name: string): string {
   return `/${kind}/${taxonomySlug(kind, name)}`;
 }
 
-export async function collectTaxonomy(
-  kind: 'categories' | 'tags',
-): Promise<{ name: string; slug: string; href: string; count: number }[]> {
+function visibleTaxonomy(entries: AnyEntry[], kind: 'categories' | 'tags') {
   const surface = kind === 'categories' ? 'category' : 'tag';
-  const entries = await entriesForSurface(surface, 'post');
-  const counts = new Map<string, number>();
-  for (const entry of entries) {
-    if (entry.collection !== 'post') continue;
-    const values = kind === 'categories' ? entry.data.categories : entry.data.tags;
-    for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1);
-  }
-  return [...counts.entries()]
-    .map(([name, count]) => ({ name, slug: taxonomySlug(kind, name), href: taxonomyHref(kind, name), count }))
-    .sort((a, b) => b.count - a.count || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  const groups = entries.flatMap((entry) =>
+    entry.collection === 'post' && isVisible(entry, surface) ? [entry.data[kind]] : [],
+  );
+  return taxonomyItems(kind, groups, siteConfig.taxonomy[kind] ?? {});
+}
+
+export async function collectTaxonomy(kind: 'categories' | 'tags') {
+  return visibleTaxonomy(await getAllEntries(), kind);
 }
 
 async function validateEntries(entries: AnyEntry[]): Promise<void> {
