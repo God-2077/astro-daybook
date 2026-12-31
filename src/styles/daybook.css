@@ -514,7 +514,9 @@ html[data-theme-pref="system"] .a-ico-auto { display: block; }
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
-.a-pagehead-wide { max-width: var(--index); }
+.a-pagehead-wide { max-width: var(--index); flex-wrap: wrap; row-gap: 6px; }
+.a-pagehead-wide h1 { white-space: nowrap; }
+.a-pagehead-wide .a-pagehead-meta { word-break: keep-all; }
 
 /* 写作设置 */
 .a-studio {
