@@ -1,5 +1,5 @@
 import type { MermaidConfig } from 'mermaid';
-import { copyWithFeedback } from './code-copy';
+import { copyPngWithFeedback, copyWithFeedback, resetCopyFeedback } from './code-copy';
 
 type Mermaid = typeof import('mermaid').default;
 type Point = { x: number; y: number };
@@ -36,18 +36,17 @@ function loadMermaid(): Promise<Mermaid> {
   return mermaidPromise;
 }
 
-function cssColor(name: string, fallback: string): string {
-  const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  return value ? `hsl(${value})` : fallback;
-}
-
 function currentTheme(): 'light' | 'dark' {
   return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
 }
 
 /** 把站点的 HSL 令牌映射成 Mermaid 主题变量，保证图表和纸页同一套颜色。 */
-function buildConfig(theme: 'light' | 'dark'): MermaidConfig {
-  const root = getComputedStyle(document.documentElement);
+function buildConfig(theme: 'light' | 'dark', element: Element = document.documentElement): MermaidConfig {
+  const root = getComputedStyle(element);
+  function cssColor(name: string, fallback: string): string {
+    const value = root.getPropertyValue(name).trim();
+    return value ? `hsl(${value})` : fallback;
+  }
   const font = root.getPropertyValue('--font-sans').trim() || 'sans-serif';
 
   return {
@@ -101,6 +100,51 @@ async function ensureMermaid(): Promise<Mermaid> {
     initializedTheme = theme;
   }
   return mermaid;
+}
+
+async function renderPng(code: string): Promise<Blob> {
+  const mermaid = await loadMermaid();
+  const host = document.createElement('div');
+  host.className = 'a-mermaid-export';
+  document.body.append(host);
+  try {
+    // 与页面重绘共用队列。下一次页面渲染会按当时的主题重新初始化。
+    initializedTheme = null;
+    mermaid.initialize(buildConfig('light', host));
+    const { svg } = await mermaid.render(`mermaid-export-${++renderSequence}`, code, host);
+    host.innerHTML = svg;
+    const diagram = host.querySelector('svg');
+    if (!diagram) throw new Error('Missing Mermaid SVG');
+    return await svgToPng(diagram, getComputedStyle(host).backgroundColor);
+  } finally {
+    host.remove();
+  }
+}
+
+async function svgToPng(svg: SVGSVGElement, background: string): Promise<Blob> {
+  const { width, height } = svg.viewBox.baseVal;
+  if (!(width > 0 && height > 0)) throw new Error('Invalid Mermaid viewBox');
+  // 默认按两倍分辨率导出，限制单边长度和画布内存。
+  const scale = Math.min(2, 8192 / width, 8192 / height, Math.sqrt(16_000_000 / (width * height)));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.ceil(width * scale);
+  canvas.height = Math.ceil(height * scale);
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('Canvas unavailable');
+  svg.style.removeProperty('max-width');
+  svg.setAttribute('width', String(canvas.width));
+  svg.setAttribute('height', String(canvas.height));
+  // data URL 让含 foreignObject 的 HTML 标签也能在画布中导出。
+  const image = new Image();
+  const xml = new XMLSerializer().serializeToString(svg);
+  image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(xml)}`;
+  await image.decode();
+  context.fillStyle = background;
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(image, 0, 0);
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('PNG encoding failed'))), 'image/png');
+  });
 }
 
 function viewportOf(figure: HTMLElement): HTMLElement | null {
@@ -268,6 +312,11 @@ async function toggleFullscreen(figure: HTMLElement): Promise<void> {
 
 function showSource(figure: HTMLElement, visible: boolean): void {
   figure.toggleAttribute('data-mermaid-source', visible);
+  const copy = figure.querySelector<HTMLButtonElement>('[data-mermaid-action="copy"]');
+  if (copy) {
+    copy.dataset.labelCopy = (visible ? copy.dataset.labelCode : copy.dataset.labelImage) ?? '';
+    resetCopyFeedback(copy);
+  }
   const button = figure.querySelector<HTMLButtonElement>('[data-mermaid-action="toggle-source"]');
   if (!button) return;
   const { labelSource, labelDiagram, labelRetry } = button.dataset;
@@ -285,7 +334,9 @@ function applyAction(figure: HTMLElement, button: HTMLButtonElement): void {
   else if (action === 'reset') resetView(figure);
   else if (action === 'fullscreen') void toggleFullscreen(figure);
   else if (action === 'copy') {
-    void copyWithFeedback(button, figure.querySelector('.a-mermaid-source')?.textContent ?? '');
+    const code = figure.querySelector('.a-mermaid-source')?.textContent ?? '';
+    if (figure.hasAttribute('data-mermaid-source')) void copyWithFeedback(button, code);
+    else void copyPngWithFeedback(button, () => enqueue(() => renderPng(code)));
   } else if (action === 'toggle-source' && !isFullscreen(figure)) {
     if (figure.dataset.mermaidState === 'error') {
       enqueue(() => renderFigure(figure, false));
@@ -558,8 +609,13 @@ async function renderAll(force: boolean): Promise<void> {
   }
 }
 
-function enqueue(task: () => Promise<void>): void {
-  renderChain = renderChain.then(task, task);
+function enqueue<T>(task: () => Promise<T>): Promise<T> {
+  const result = renderChain.then(task, task);
+  renderChain = result.then(
+    () => undefined,
+    () => undefined,
+  );
+  return result;
 }
 
 let debounceTimer = 0;

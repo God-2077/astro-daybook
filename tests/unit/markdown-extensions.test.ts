@@ -151,6 +151,9 @@ test('mermaid fences become figures with the source kept for the client', async 
   );
   assert.ok(html.includes('data-label-copied="已复制"'));
   assert.ok(html.includes('data-label-failed="复制失败"'));
+  assert.ok(html.includes('aria-label="复制图片"'));
+  assert.ok(html.includes('data-label-image="复制图片"'));
+  assert.ok(html.includes('data-label-code="复制代码"'));
   assert.ok(html.includes('data-label-source="查看源码"'));
   assert.ok(html.includes('data-label-diagram="切回图表"'));
   assert.ok(html.includes('data-label-retry="重试渲染图表"'));

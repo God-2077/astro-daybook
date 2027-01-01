@@ -32,6 +32,16 @@ async function copyText(text: string): Promise<boolean> {
   return fallbackCopy(text);
 }
 
+const feedbackTimers = new WeakMap<HTMLButtonElement, number>();
+
+export function resetCopyFeedback(button: HTMLButtonElement): void {
+  window.clearTimeout(feedbackTimers.get(button));
+  delete button.dataset.copied;
+  button.title = button.dataset.labelCopy ?? '';
+  button.setAttribute('aria-label', button.title);
+  button.querySelector('use')?.setAttribute('href', '#i-copy');
+}
+
 function setFeedback(button: HTMLButtonElement, state: 'copied' | 'failed'): void {
   const use = button.querySelector('use');
   const copyLabel = button.dataset.labelCopy ?? button.getAttribute('aria-label') ?? '';
@@ -40,12 +50,28 @@ function setFeedback(button: HTMLButtonElement, state: 'copied' | 'failed'): voi
   button.setAttribute('aria-label', label);
   button.title = label;
   use?.setAttribute('href', state === 'copied' ? '#i-check' : '#i-x');
-  window.setTimeout(() => {
-    delete button.dataset.copied;
-    button.setAttribute('aria-label', copyLabel);
-    button.title = copyLabel;
-    use?.setAttribute('href', '#i-copy');
-  }, 1800);
+  window.clearTimeout(feedbackTimers.get(button));
+  feedbackTimers.set(
+    button,
+    window.setTimeout(() => resetCopyFeedback(button), 1800),
+  );
+}
+
+export async function copyPngWithFeedback(button: HTMLButtonElement, makePng: () => Promise<Blob>): Promise<void> {
+  const label = button.dataset.labelCopy;
+  try {
+    if (!window.isSecureContext || !navigator.clipboard?.write || !window.ClipboardItem) {
+      setFeedback(button, 'failed');
+      return;
+    }
+    // 在点击事件内发起写入，避免异步渲染后丢失用户激活状态。
+    const png = makePng();
+    void png.catch(() => {}); // 权限先被拒绝时，浏览器可能不会读取这个 Promise。
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+    if (button.dataset.labelCopy === label) setFeedback(button, 'copied');
+  } catch {
+    if (button.dataset.labelCopy === label) setFeedback(button, 'failed');
+  }
 }
 
 async function copyBlock(button: HTMLButtonElement): Promise<void> {
@@ -58,7 +84,9 @@ async function copyBlock(button: HTMLButtonElement): Promise<void> {
 
 export async function copyWithFeedback(button: HTMLButtonElement, text: string): Promise<void> {
   if (!text) return;
-  setFeedback(button, (await copyText(text)) ? 'copied' : 'failed');
+  const label = button.dataset.labelCopy;
+  const copied = await copyText(text);
+  if (button.dataset.labelCopy === label) setFeedback(button, copied ? 'copied' : 'failed');
 }
 
 function initButton(button: HTMLButtonElement): void {

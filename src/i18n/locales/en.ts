@@ -297,6 +297,7 @@ const messages = {
   'markdown.githubLicense': 'License',
   'markdown.githubFallback': 'View this repository on GitHub',
   'markdown.githubView': 'View {repo} on GitHub',
+  'markdown.copyImage': 'Copy image',
   'markdown.copyCode': 'Copy code',
   'markdown.copied': 'Copied',
   'markdown.copyFailed': 'Copy failed',

@@ -4,7 +4,8 @@
    ============================================================ */
 
 /* ---- tokens ---- */
-:root {
+:root,
+.a-mermaid-export {
   --background: 0 12% 99%;
   --card: 0 12% 99%;
   --muted: 340 22% 95.5%;
@@ -15,7 +16,9 @@
   --foreground: 340 10% 18%;
   --card-foreground: 340 12% 12%;
   --muted-foreground: 340 6% 36%;
+}
 
+:root {
   /* 粉：三级。HSL 三元组以设计定稿的 HEX 为准换算（rose / btn-bg / pink-decor） */
   --pink-decor: 336.4 77.9% 68%;      /* #ED6EA0  仅装饰 */
   --primary: 351 77% 62%;             /* #E9536A  大字/图标 */
@@ -5008,6 +5011,16 @@ html.is-shot .a-feedhead-art :is(path, rect, circle) {
   border: 1px solid hsl(var(--border));
   background: hsl(var(--card));
   overflow: hidden;
+}
+/* 导出时使用浅色令牌，保留布局供 Mermaid 测量文字。 */
+.a-mermaid-export {
+  position: fixed;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+  color-scheme: light;
+  color: hsl(var(--foreground));
+  background: hsl(var(--background));
 }
 /* 视口负责裁剪与手势；未放大时把手势交还页面（pan-y），放大后由脚本接管平移与捏合。 */
 :is(.a-prose, .a-entry-text) .a-mermaid-viewport {
