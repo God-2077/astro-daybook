@@ -5068,7 +5068,7 @@ html.is-shot .a-feedhead-art :is(path, rect, circle) {
 :is(.a-prose, .a-entry-text) .a-mermaid:is(:fullscreen, .is-expanded) [data-mermaid-action="toggle-source"] {
   display: none;
 }
-:is(.a-prose, .a-entry-text) .a-mermaid[data-mermaid-source] .a-mermaid-source { padding-top: 30px; }
+:is(.a-prose, .a-entry-text) .a-mermaid[data-mermaid-source] { padding-block: 18px; }
 :is(.a-prose, .a-entry-text) .a-mermaid[data-mermaid-source]:has(.astro-code) {
   background: hsl(var(--muted));
 }
@@ -5210,6 +5210,7 @@ html.is-mermaid-locked { overflow: hidden; }
     font-size: 10px;
   }
   :is(.a-prose, .a-entry-text) .a-mermaid { padding: 10px; }
+  :is(.a-prose, .a-entry-text) .a-mermaid[data-mermaid-source] { padding-block: 14px; }
   :is(.a-prose, .a-entry-text) .a-mermaid .a-mermaid-source { font-size: 12px; }
   :is(.a-prose, .a-entry-text) .a-mermaid-tools {
     top: 6px;
