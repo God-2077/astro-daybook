@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { fromHtml } from 'hast-util-from-html';
+import { visit } from 'unist-util-visit';
 
 import { renderMarkdown } from '../../src/lib/markdown';
 
@@ -143,10 +145,10 @@ test('mermaid fences become figures with the source kept for the client', async 
   const { html } = await renderMarkdown(md('```mermaid', 'sequenceDiagram', '    A->>B: Hi', '```'));
   assert.ok(html.startsWith('<figure class="a-mermaid" data-mermaid="">'));
   assert.ok(html.includes('<div class="a-mermaid-tools" data-mermaid-tools="" hidden>'));
-  assert.ok(html.includes('data-mermaid-action="zoom-in"'));
-  assert.ok(html.includes('data-mermaid-action="zoom-out"'));
-  assert.ok(html.includes('data-mermaid-action="reset"'));
-  assert.match(html, /data-mermaid-action="fullscreen".*data-mermaid-action="copy".*data-mermaid-action="toggle-source"/);
+  assert.deepEqual(
+    Array.from(html.matchAll(/data-mermaid-action="([^"]+)"/g), (match) => match[1]),
+    ['zoom-out', 'zoom-in', 'reset', 'copy', 'toggle-source', 'fullscreen'],
+  );
   assert.ok(html.includes('data-label-copied="已复制"'));
   assert.ok(html.includes('data-label-failed="复制失败"'));
   assert.ok(html.includes('data-label-source="查看源码"'));
@@ -154,14 +156,28 @@ test('mermaid fences become figures with the source kept for the client', async 
   assert.ok(html.includes('data-label-retry="重试渲染图表"'));
   assert.ok(html.includes('data-label-fullscreen="全屏查看"'));
   assert.ok(html.includes('data-label-close="退出全屏"'));
-  assert.ok(html.includes('<pre class="a-mermaid-source">sequenceDiagram'));
-  assert.ok(html.includes('A->>B: Hi</pre>'));
+  assert.ok(html.includes('class="a-mermaid-source astro-code astro-code-themes github-light github-dark"'));
+  assert.ok(html.includes('data-language="mermaid"'));
+  assert.match(html, /--shiki-dark:[^"]+">sequenceDiagram<\/span>/);
   assert.ok(
     html.includes('<div class="a-mermaid-viewport" data-mermaid-viewport=""><div class="a-mermaid-canvas"></div></div>'),
   );
   assert.ok(html.includes('<p class="a-mermaid-error" hidden>'));
   assert.ok(!html.includes('language-mermaid'));
-  assert.ok(!html.includes('astro-code'));
+  assert.ok(!html.includes('data-code-copy'));
+  assert.ok(!html.includes('a-code-block'));
+});
+
+test('highlighted Mermaid preserves whitespace and escaped source text', async () => {
+  const raw = md('', 'sequenceDiagram', '    A->>B: 你好  ', '', '\tB->>A: <ok> & 你好', '');
+  const { html } = await renderMarkdown(md('```mermaid', raw, '```'));
+  const pre = html.match(/<pre[^>]*>([\s\S]*?)<\/pre>/)?.[1] ?? '';
+  assert.ok(pre.includes('class="line"'));
+  let text = '';
+  visit(fromHtml(pre, { fragment: true }), 'text', (node) => {
+    text += node.value;
+  });
+  assert.equal(text, raw);
 });
 
 test('unknown directives fall back to their content with a warning', async () => {

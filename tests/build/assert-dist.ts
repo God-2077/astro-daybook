@@ -272,7 +272,8 @@ assert.match(
 );
 
 const mermaid = read('post/mermaid/index.html');
-assert.match(mermaid, /data-mermaid-action="fullscreen".*?data-mermaid-action="copy".*?data-mermaid-action="toggle-source"/);
+assert.match(mermaid, /data-mermaid-action="copy".*?data-mermaid-action="toggle-source".*?data-mermaid-action="fullscreen"/);
+assert.match(mermaid, /<pre[^>]*data-language="mermaid"[^>]*a-mermaid-source astro-code/);
 assert.match(mermaid, /id="i-code"/);
 
 const mdxSyntax = read('post/mdx-syntax/index.html');

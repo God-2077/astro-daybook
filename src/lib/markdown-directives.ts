@@ -794,13 +794,9 @@ export function remarkMermaid(lang: SiteLang) {
       const close = translate(lang, 'markdown.mermaidClose');
       const tools =
         '<div class="a-mermaid-tools" data-mermaid-tools hidden>' +
-        mermaidTool('zoom-in', 'i-plus', translate(lang, 'markdown.mermaidZoomIn')) +
         mermaidTool('zoom-out', 'i-minus', translate(lang, 'markdown.mermaidZoomOut')) +
+        mermaidTool('zoom-in', 'i-plus', translate(lang, 'markdown.mermaidZoomIn')) +
         mermaidTool('reset', 'i-reset', translate(lang, 'markdown.mermaidReset')) +
-        mermaidTool('fullscreen', 'i-expand', fullscreen, {
-          'data-label-fullscreen': fullscreen,
-          'data-label-close': close,
-        }) +
         mermaidTool('copy', 'i-copy', copy, {
           'data-label-copy': copy,
           'data-label-copied': translate(lang, 'markdown.copied'),
@@ -811,11 +807,15 @@ export function remarkMermaid(lang: SiteLang) {
           'data-label-diagram': translate(lang, 'markdown.mermaidDiagram'),
           'data-label-retry': translate(lang, 'markdown.mermaidRetry'),
         }) +
+        mermaidTool('fullscreen', 'i-expand', fullscreen, {
+          'data-label-fullscreen': fullscreen,
+          'data-label-close': close,
+        }) +
         '</div>';
       const html =
         '<figure class="a-mermaid" data-mermaid>' +
         tools +
-        '<pre class="a-mermaid-source">' +
+        '<pre class="a-mermaid-source">\n' +
         escapeHtml(node.value) +
         '</pre>' +
         '<div class="a-mermaid-viewport" data-mermaid-viewport>' +

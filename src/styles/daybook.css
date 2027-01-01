@@ -5024,6 +5024,9 @@ html.is-shot .a-feedhead-art :is(path, rect, circle) {
   display: flex;
   gap: 4px;
 }
+:is(.a-prose, .a-entry-text) .a-mermaid:not([data-mermaid-source]) :is([data-mermaid-action="copy"], [data-mermaid-action="fullscreen"]) {
+  margin-inline-start: 8px;
+}
 :is(.a-prose, .a-entry-text) .a-mermaid-tools[hidden] { display: none; }
 :is(.a-prose, .a-entry-text) .a-mermaid-tool {
   display: inline-grid;
@@ -5046,7 +5049,7 @@ html.is-shot .a-feedhead-art :is(path, rect, circle) {
   opacity: .4;
   cursor: default;
 }
-:is(.a-prose, .a-entry-text) .a-mermaid-source {
+:is(.a-prose, .a-entry-text) .a-mermaid .a-mermaid-source {
   margin: 0;
   padding: 0;
   border: 0;
@@ -5066,6 +5069,9 @@ html.is-shot .a-feedhead-art :is(path, rect, circle) {
   display: none;
 }
 :is(.a-prose, .a-entry-text) .a-mermaid[data-mermaid-source] .a-mermaid-source { padding-top: 30px; }
+:is(.a-prose, .a-entry-text) .a-mermaid[data-mermaid-source]:has(.astro-code) {
+  background: hsl(var(--muted));
+}
 :is(.a-prose, .a-entry-text) .a-mermaid-canvas {
   display: flex;
   align-items: center;
@@ -5204,7 +5210,7 @@ html.is-mermaid-locked { overflow: hidden; }
     font-size: 10px;
   }
   :is(.a-prose, .a-entry-text) .a-mermaid { padding: 10px; }
-  :is(.a-prose, .a-entry-text) .a-mermaid-source { font-size: 12px; }
+  :is(.a-prose, .a-entry-text) .a-mermaid .a-mermaid-source { font-size: 12px; }
   :is(.a-prose, .a-entry-text) .a-mermaid-tools {
     top: 6px;
     right: 6px;

@@ -1,10 +1,13 @@
-import type { RehypePlugins, RemarkPlugins } from '@astrojs/markdown-remark';
+import { type RehypePlugins, type RemarkPlugins, rehypeShiki } from '@astrojs/markdown-remark';
 import type { MarkdownHeading } from 'astro';
+import type { Element, Root } from 'hast';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import rehypeKatex from 'rehype-katex';
 import rehypeSlug from 'rehype-slug';
 import remarkDirective from 'remark-directive';
 import remarkMath from 'remark-math';
+import { visit } from 'unist-util-visit';
+import type { VFile } from 'vfile';
 
 import type { SiteLang } from '../i18n/languages';
 import { translate } from '../i18n/translate';
@@ -345,6 +348,43 @@ export function rehypeCodeBlocks(lang: SiteLang) {
   };
 }
 
+function sourceText(node: HastNode): string {
+  return node.value ?? node.children?.map(sourceText).join('') ?? '';
+}
+
+/** 仅对 Mermaid 的源码副本运行 Astro Shiki，失败时原始 pre 仍可供渲染和复制。 */
+function rehypeMermaidSource(this: ThisParameterType<typeof rehypeShiki>) {
+  const highlight = rehypeShiki.call(this, SHIKI_CONFIG);
+  return async (tree: Root, file: VFile): Promise<void> => {
+    if (!highlight) return;
+    const sources: Element[] = [];
+    visit(tree, 'element', (node) => {
+      if (node.tagName === 'pre' && hasClass(node, 'a-mermaid-source')) sources.push(node);
+    });
+    for (const source of sources) {
+      const raw = sourceText(source);
+      // Astro 会移除围栏代码末尾的一个换行。
+      const code: Element = {
+        type: 'element',
+        tagName: 'code',
+        properties: { className: ['language-mermaid'] },
+        children: [{ type: 'text', value: `${raw}\n` }],
+      };
+      const fragment: Root = { type: 'root', children: [{ ...source, children: [code] }] };
+      try {
+        await highlight(fragment, file, () => {});
+        const pre = fragment.children[0];
+        if (pre?.type !== 'element' || pre.properties.dataLanguage !== 'mermaid' || sourceText(pre) !== raw) continue;
+        const { class: classes, ...properties } = pre.properties;
+        source.properties = { ...properties, className: ['a-mermaid-source', ...String(classes).split(' ')] };
+        source.children = pre.children;
+      } catch {
+        // 单个图表高亮失败时保留纯文本。
+      }
+    }
+  };
+}
+
 export function rehypeExternalLinks() {
   return (tree: HastNode): void => {
     markExternalLinks(tree);
@@ -377,6 +417,7 @@ export function createMarkdownPipeline(lang: SiteLang): {
       ],
       [rehypeFootnoteRefs, lang],
       [rehypeCodeBlocks, lang],
+      rehypeMermaidSource,
       rehypeArticleProse,
       rehypeExternalLinks,
     ],
