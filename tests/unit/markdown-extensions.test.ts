@@ -134,17 +134,25 @@ test('code blocks get a wrapper and a copy button', async () => {
 });
 
 test('mermaid fences become figures with the source kept for the client', async () => {
-  const { html } = await renderMarkdown(md('```mermaid', 'sequenceDiagram', '    A->>B: Hi', '```'));
+  const { html } = await renderMarkdown(
+    md('```mermaid', '', 'sequenceDiagram', '    A->>B: Hi', '%% </pre><img src=x>', '```'),
+  );
   assert.ok(html.startsWith('<figure class="a-mermaid" data-mermaid="">'));
   assert.ok(html.includes('<div class="a-mermaid-tools" data-mermaid-tools="" hidden>'));
+  assert.ok(html.includes('data-mermaid-action="source"'));
+  assert.ok(html.includes('data-label-image="查看图片"'));
+  assert.ok(html.includes('>查看源码</button>'));
+  assert.ok(html.includes('data-code-copy'));
+  assert.ok(html.includes('>复制</button>'));
   assert.ok(html.includes('data-mermaid-action="zoom-in"'));
   assert.ok(html.includes('data-mermaid-action="zoom-out"'));
   assert.ok(html.includes('data-mermaid-action="reset"'));
   assert.ok(html.includes('data-mermaid-action="fullscreen"'));
   assert.ok(html.includes('data-label-fullscreen="全屏查看"'));
   assert.ok(html.includes('data-label-close="退出全屏"'));
-  assert.ok(html.includes('<pre class="a-mermaid-source">sequenceDiagram'));
-  assert.ok(html.includes('A->>B: Hi</pre>'));
+  assert.ok(html.includes('<pre class="a-mermaid-source"><span>\nsequenceDiagram'));
+  assert.ok(html.includes('A->>B: Hi\n%% '));
+  assert.ok(!html.includes('<img'));
   assert.ok(
     html.includes('<div class="a-mermaid-viewport" data-mermaid-viewport=""><div class="a-mermaid-canvas"></div></div>'),
   );

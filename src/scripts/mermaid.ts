@@ -154,7 +154,7 @@ function syncInteractionState(figure: HTMLElement): void {
 function setView(figure: HTMLElement, next: View): void {
   const canvas = canvasOf(figure);
   const viewport = viewportOf(figure);
-  if (!canvas || !viewport) return;
+  if (!canvas || !viewport || figure.hasAttribute('data-show-source')) return;
 
   const scale = Math.round(clamp(next.scale, MIN_SCALE, MAX_SCALE) * 1000) / 1000;
   const contentWidth = canvas.offsetWidth;
@@ -280,6 +280,12 @@ function onDocumentClick(event: MouseEvent): void {
   const action = button.dataset.mermaidAction;
   if (!figure || !action) return;
   event.preventDefault();
+  if (action === 'source') {
+    const showing = figure.toggleAttribute('data-show-source');
+    button.textContent = (showing ? button.dataset.labelImage : button.dataset.labelSource) ?? '';
+    if (!showing) refreshView(figure);
+    return;
+  }
   applyAction(figure, action);
 }
 

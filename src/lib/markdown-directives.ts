@@ -790,8 +790,26 @@ export function remarkMermaid(lang: SiteLang) {
       if (node.lang !== 'mermaid' || !parent || index === undefined) return;
       const fullscreen = translate(lang, 'markdown.mermaidFullscreen');
       const close = translate(lang, 'markdown.mermaidClose');
+      const copy = translate(lang, 'markdown.mermaidCopy');
+      const sourceLabel = translate(lang, 'markdown.mermaidSource');
+      const toggleAttrs = htmlAttrs({
+        class: 'a-mermaid-tool a-mermaid-text',
+        'data-mermaid-action': 'source',
+        'data-label-source': sourceLabel,
+        'data-label-image': translate(lang, 'markdown.mermaidImage'),
+      });
+      const copyAttrs = htmlAttrs({
+        class: 'a-mermaid-tool a-mermaid-text',
+        'data-code-copy': true,
+        'aria-live': 'polite',
+        'data-label-copy': copy,
+        'data-label-copied': translate(lang, 'markdown.copied'),
+        'data-label-failed': translate(lang, 'markdown.copyFailed'),
+      });
       const tools =
         '<div class="a-mermaid-tools" data-mermaid-tools hidden>' +
+        `<button type="button"${toggleAttrs}>${escapeHtml(sourceLabel)}</button>` +
+        `<button type="button"${copyAttrs}>${escapeHtml(copy)}</button>` +
         mermaidTool('zoom-in', 'i-plus', translate(lang, 'markdown.mermaidZoomIn')) +
         mermaidTool('zoom-out', 'i-minus', translate(lang, 'markdown.mermaidZoomOut')) +
         mermaidTool('reset', 'i-reset', translate(lang, 'markdown.mermaidReset')) +
@@ -803,9 +821,10 @@ export function remarkMermaid(lang: SiteLang) {
       const html =
         '<figure class="a-mermaid" data-mermaid>' +
         tools +
-        '<pre class="a-mermaid-source">' +
+        // pre 紧跟的首个换行会被 HTML 解析器忽略，用 span 保留源码开头的空行。
+        '<pre class="a-mermaid-source"><span>' +
         escapeHtml(node.value) +
-        '</pre>' +
+        '</span></pre>' +
         '<div class="a-mermaid-viewport" data-mermaid-viewport>' +
         '<div class="a-mermaid-canvas"></div>' +
         '</div>' +

@@ -5067,7 +5067,29 @@ html.is-shot .a-feedhead-art :is(path, rect, circle) {
   white-space: pre;
   overflow-x: auto;
 }
-:is(.a-prose, .a-entry-text) .a-mermaid[data-mermaid-state="done"] .a-mermaid-source { display: none; }
+:is(.a-prose, .a-entry-text) .a-mermaid-tool.a-mermaid-text {
+  width: auto;
+  padding: 0 7px;
+  font: 12px/1.3 var(--font-sans);
+}
+:is(.a-prose, .a-entry-text) .a-mermaid:not([data-show-source]) [data-code-copy],
+:is(.a-prose, .a-entry-text) .a-mermaid[data-mermaid-state="done"]:not([data-show-source]) .a-mermaid-source,
+:is(.a-prose, .a-entry-text) .a-mermaid[data-show-source] [data-mermaid-viewport].a-mermaid-viewport,
+:is(.a-prose, .a-entry-text) .a-mermaid[data-show-source] :is([data-mermaid-action^="zoom-"], [data-mermaid-action="reset"]) {
+  display: none;
+}
+:is(.a-prose, .a-entry-text) .a-mermaid[data-show-source] .a-mermaid-tools {
+  position: static;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  align-self: stretch;
+  margin-bottom: 10px;
+}
+:is(.a-prose, .a-entry-text) .a-mermaid[data-show-source] .a-mermaid-source {
+  width: 100%;
+  overflow: auto;
+  color: hsl(var(--foreground));
+}
 :is(.a-prose, .a-entry-text) .a-mermaid-canvas {
   display: flex;
   align-items: center;

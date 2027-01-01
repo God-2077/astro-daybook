@@ -1,3 +1,4 @@
+const feedbackTimers = new WeakMap<HTMLButtonElement, number>();
 const seen = new WeakSet<HTMLButtonElement>();
 
 // execCommand 已废弃，但非安全上下文里没有 clipboard API，只能靠它兜底。
@@ -39,17 +40,21 @@ function setFeedback(button: HTMLButtonElement, state: 'copied' | 'failed'): voi
   button.dataset.copied = state;
   button.setAttribute('aria-label', label);
   button.title = label;
+  if (!use) button.textContent = label;
   use?.setAttribute('href', state === 'copied' ? '#i-check' : '#i-x');
-  window.setTimeout(() => {
+  window.clearTimeout(feedbackTimers.get(button));
+  const timer = window.setTimeout(() => {
     delete button.dataset.copied;
+    if (!use) button.textContent = copyLabel;
     button.setAttribute('aria-label', copyLabel);
     button.title = copyLabel;
     use?.setAttribute('href', '#i-copy');
   }, 1800);
+  feedbackTimers.set(button, timer);
 }
 
 async function copyBlock(button: HTMLButtonElement): Promise<void> {
-  const block = button.closest<HTMLElement>('.a-code-block');
+  const block = button.closest<HTMLElement>('.a-code-block, .a-mermaid');
   const pre = block?.querySelector<HTMLElement>('pre');
   if (!pre) return;
   const text = pre.textContent ?? '';
