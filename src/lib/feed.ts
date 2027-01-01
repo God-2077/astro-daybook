@@ -41,11 +41,10 @@ export function rssDate(date: Date, timeZone: string): string {
   return formatContentDate(date, timeZone, 'EEE, dd MMM yyyy HH:mm:ss xx');
 }
 
-export function absoluteLinks(html: string): string {
+export function absoluteLinks(html: string, articleUrl: string): string {
   return html.replace(/(href|src)="([^"]+)"/g, (_match, attr: string, value: string) => {
     if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(value)) return `${attr}="${value}"`;
-    const path = value.startsWith('/') ? value : `/${value}`;
-    return `${attr}="${absoluteUrl(path)}"`;
+    return `${attr}="${new URL(value, articleUrl).href}"`;
   });
 }
 
@@ -59,7 +58,7 @@ export function itemFromEntry(entry: AnyEntry, options: { html?: string; fullTex
     : entry.collection === 'daily'
       ? `<p>${t('feed.lockedDaily', { diary: siteConfig.labels.diary })}</p>`
       : `<p>${t('feed.lockedPost')}</p>`;
-  const content = locked ? lockedBody : options.fullText && options.html ? absoluteLinks(options.html) : undefined;
+  const content = locked ? lockedBody : options.fullText && options.html ? absoluteLinks(options.html, link) : undefined;
 
   return {
     title: getEntryTitle(entry, 'feed'),

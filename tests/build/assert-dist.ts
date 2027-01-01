@@ -47,7 +47,8 @@ function text(value: unknown): string {
 assert.ok(exists('index.html'), '首页应生成');
 assert.ok(exists('404.html'), '404 应生成');
 assert.ok(exists('music/index.html'), '独立页面 /music 应生成');
-assert.ok(exists('sitemap.xml') && exists('robots.txt'), 'SEO 端点应生成');
+assert.equal(exists('sitemap.xml'), siteConfig.sitemap.enabled);
+assert.equal(exists('robots.txt'), siteConfig.robots.enabled);
 assert.ok(exists('feed.xml') && exists('feed-diary.xml') && exists('feed-posts.xml'), 'RSS 应生成');
 assert.ok(exists('pagefind/pagefind.js'), 'Pagefind 索引应生成');
 assert.equal(exists('twikoo/locales'), false, '旧的 Twikoo 分片路径不应再生成');
@@ -66,20 +67,25 @@ assert.equal(exists('page/1/index.html'), false, '第一页不应生成 /page/1'
 assert.equal(exists('posts/page/1/index.html'), false, '第一页不应生成 /posts/page/1');
 assert.ok(exists('daily/2026-09-28-locked/index.html'), '密码日记应生成详情页');
 
-const sitemap = locs(read('sitemap.xml'));
-assert.ok(sitemap.includes(`${siteUrl}/music`), '独立页面应进 sitemap');
-assert.ok(sitemap.includes(`${siteUrl}/post/astro-blog-studio`), '公开文章应进 sitemap');
-assert.ok(sitemap.includes(`${siteUrl}/post/mdx-syntax`), 'MDX 文章应进 sitemap');
-assert.ok(sitemap.includes(`${siteUrl}/post/meting-client`), 'Meting 示例文章应进 sitemap');
-assert.ok(sitemap.includes(`${siteUrl}/categories/文章`), '分类页应进 sitemap');
-assert.ok(!sitemap.includes(`${siteUrl}/post/locked-letter`), '密码文章默认不进 sitemap');
-assert.ok(!sitemap.includes(`${siteUrl}/daily/2026-09-20-draft`), 'draft 不进 sitemap');
-assert.ok(!sitemap.includes(`${siteUrl}/daily/2026-08-10-sitemap-hidden`), 'hideFrom sitemap 不进 sitemap');
+const sitemap = siteConfig.sitemap.enabled ? locs(read('sitemap.xml')) : [];
+if (siteConfig.sitemap.enabled) {
+  assert.ok(sitemap.includes(`${siteUrl}/music`), '独立页面应进 sitemap');
+  assert.ok(sitemap.includes(`${siteUrl}/post/astro-blog-studio`), '公开文章应进 sitemap');
+  assert.ok(sitemap.includes(`${siteUrl}/post/mdx-syntax`), 'MDX 文章应进 sitemap');
+  assert.ok(sitemap.includes(`${siteUrl}/post/meting-client`), 'Meting 示例文章应进 sitemap');
+  assert.ok(sitemap.includes(`${siteUrl}/categories/文章`), '分类页应进 sitemap');
+  assert.ok(!sitemap.includes(`${siteUrl}/post/locked-letter`), '密码文章默认不进 sitemap');
+  assert.ok(!sitemap.includes(`${siteUrl}/daily/2026-09-20-draft`), 'draft 不进 sitemap');
+  assert.ok(!sitemap.includes(`${siteUrl}/daily/2026-08-10-sitemap-hidden`), 'hideFrom sitemap 不进 sitemap');
+}
 
-const robots = read('robots.txt');
-assert.match(robots, /Allow: \//);
-assert.match(robots, /Disallow: \/post\/locked-letter/);
-assert.match(robots, /Disallow: \/daily\/2026-09-28-locked/);
+if (siteConfig.robots.enabled) {
+  const robots = read('robots.txt');
+  assert.deepEqual(robots.match(/^Sitemap:.*$/gm) ?? [], siteConfig.sitemap.enabled ? [`Sitemap: ${siteUrl}/sitemap.xml`] : []);
+  assert.match(robots, /Allow: \//);
+  assert.match(robots, /Disallow: \/post\/locked-letter/);
+  assert.match(robots, /Disallow: \/daily\/2026-09-28-locked/);
+}
 
 const detail = read('post/astro-blog-studio/index.html');
 assert.ok(detail.includes(`<link rel="canonical" href="${siteUrl}/post/astro-blog-studio"`), '详情页 canonical 应指向站点 URL');

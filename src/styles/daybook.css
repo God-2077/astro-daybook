@@ -3303,7 +3303,15 @@ a.a-drawer-link[aria-current]::after {
   .a-mobile-actions { display: flex; align-items: center; gap: 2px; }
   .a-navrow { display: none; }
   .a-iconbtn { width: 44px; height: 44px; }
-  .a-drawer:not([hidden]) {
+  .a-drawer[open] {
+    margin: 0;
+    border: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    color: inherit;
     display: flex;
     flex-direction: column;
     position: fixed;

@@ -1,3 +1,4 @@
+import type { TransitionBeforeSwapEvent } from 'astro:transitions/client';
 import { format } from '../i18n/format';
 import { articleTier, diaryScale, diaryTier } from '../lib/heat';
 import { readClientMessages } from './client-messages';
@@ -100,7 +101,15 @@ function setupThemeWatcher(): void {
  * 在交换前把新文档的主题预设好，交换后立即重新套用（不写回 localStorage）。
  */
 function prepareNextDocument(event: Event): void {
-  const { newDocument: next, to } = event as Event & { newDocument: Document; to: URL };
+  const transition = event as TransitionBeforeSwapEvent;
+  const { newDocument: next, to, swap } = transition;
+  // 先按历史项重建整页折叠高度，再让 ClientRouter 恢复滚动，避免上方日记改变滚动锚点。
+  if (transition.navigationType === 'traverse' && history.state?.diaryFolds) {
+    transition.swap = () => {
+      swap();
+      setupDiaryPreviews();
+    };
+  }
   // ClientRouter 在交换 DOM 后立即恢复滚动，提前生成对应月份锚点和列表高度。
   initArchive(next, to);
   const preference = readThemePreference();
@@ -261,23 +270,33 @@ function closeMenus(except?: Element | null): void {
 }
 
 function openDrawer(): void {
-  const drawer = document.querySelector<HTMLElement>('#a-drawer');
+  const drawer = document.querySelector<HTMLDialogElement>('#a-drawer');
   const toggle = document.querySelector<HTMLButtonElement>('#a-drawer-toggle');
   if (!drawer) return;
   drawer.hidden = false;
+  drawer.showModal();
+  drawer.oncancel = (event) => {
+    event.preventDefault();
+    closeDrawer();
+  };
   document.body.classList.add('a-drawer-open');
   toggle?.setAttribute('aria-expanded', 'true');
   drawer.querySelector<HTMLButtonElement>('#a-drawer-close')?.focus();
 }
 
-function closeDrawer(): void {
-  const drawer = document.querySelector<HTMLElement>('#a-drawer');
+function closeDrawer(restoreFocus = true): void {
+  const drawer = document.querySelector<HTMLDialogElement>('#a-drawer');
   const toggle = document.querySelector<HTMLButtonElement>('#a-drawer-toggle');
   if (!drawer) return;
+  drawer.close();
   drawer.hidden = true;
+  for (const group of drawer.querySelectorAll('[data-drawer-group]')) {
+    group.setAttribute('aria-expanded', 'false');
+    if (group.nextElementSibling instanceof HTMLElement) group.nextElementSibling.hidden = true;
+  }
   document.body.classList.remove('a-drawer-open');
   toggle?.setAttribute('aria-expanded', 'false');
-  toggle?.focus();
+  if (restoreFocus) toggle?.focus({ preventScroll: true });
 }
 
 /** TOC 观察带：视口上方 12%–30% 之间视为「正在阅读」，与 rootMargin 保持一致。 */
@@ -724,8 +743,16 @@ function setupDiaryPreviews(): void {
       if (target instanceof HTMLElement) measureDiary(target);
     }
   });
+  const folds: Record<string, boolean> | undefined = history.state?.diaryFolds;
   for (const body of bodies) {
-    measureDiary(body);
+    const entry = folds && body.closest<HTMLElement>('.a-entry');
+    const href = entry?.querySelector('.a-entry-more')?.getAttribute('href');
+    const toggle = entry?.querySelector('.a-fold-toggle');
+    if (href && folds && typeof folds[href] === 'boolean' && toggle instanceof HTMLButtonElement) {
+      setDiaryExpanded(body, toggle, folds[href]);
+    } else {
+      measureDiary(body);
+    }
     diaryObserver.observe(body);
   }
   revealDiaryTarget(location.hash);
@@ -737,11 +764,7 @@ function initPage(): void {
   syncStudio();
   syncThemeControls();
   closeMenus();
-  document.body.classList.remove('a-drawer-open');
-  const drawer = document.querySelector<HTMLElement>('#a-drawer');
-  if (drawer && !drawer.hidden) drawer.hidden = true;
-  const drawerToggle = document.querySelector<HTMLButtonElement>('#a-drawer-toggle');
-  drawerToggle?.setAttribute('aria-expanded', 'false');
+  closeDrawer(false);
   setupToc();
   setupImages();
   setupGallery();
@@ -796,6 +819,12 @@ function onClick(event: MouseEvent): void {
       const collapsed = foldToggle.getAttribute('aria-expanded') === 'true';
       const top = foldToggle.getBoundingClientRect().top;
       setDiaryExpanded(text, foldToggle, !collapsed);
+      // 只记在当前历史项，保留 ClientRouter 的索引和滚动坐标。
+      const href = entry?.querySelector('.a-entry-more')?.getAttribute('href');
+      if (href) {
+        const diaryFolds = { ...history.state?.diaryFolds, [href]: !collapsed };
+        history.replaceState({ ...history.state, diaryFolds }, '');
+      }
       if (collapsed) {
         // 浏览器可能已因文档变短而滚动，只补偿剩余偏移，给下一篇留出空间。
         const anchor = Math.max(0, Math.min(top, window.innerHeight - 160));
@@ -833,14 +862,24 @@ function onClick(event: MouseEvent): void {
 }
 
 function onKey(event: KeyboardEvent): void {
-  if (event.key !== 'Escape') return;
-  closeMenus();
-  const drawer = document.querySelector<HTMLElement>('#a-drawer');
-  if (drawer && !drawer.hidden) {
-    closeDrawer();
+  const drawer = document.querySelector<HTMLDialogElement>('#a-drawer[open]');
+  if (drawer) {
+    // showModal 隔离背景，首尾显式循环，避免 Tab 移到浏览器工具栏。
+    if (event.key !== 'Tab') return;
+    const items = Array.from(drawer.querySelectorAll<HTMLElement>('a[href], button:enabled')).filter(
+      (item) => item.getClientRects().length,
+    );
+    const first = items[0];
+    const last = items.at(-1);
+    if (document.activeElement === (event.shiftKey ? first : last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first)?.focus();
+    }
     return;
   }
+  if (event.key !== 'Escape') return;
   const openMenu = document.querySelector<HTMLButtonElement>('[data-menu-btn][aria-expanded="true"]');
+  closeMenus();
   openMenu?.focus();
 }
 
@@ -868,6 +907,9 @@ function boot(): void {
     document.addEventListener('astro:after-preparation', () => progressNavigation(86));
     document.addEventListener('astro:before-swap', disposeCap);
     document.addEventListener('astro:before-swap', () => diaryObserver?.disconnect());
+    window.matchMedia('(max-width: 1023px)').addEventListener('change', (event) => {
+      if (!event.matches) closeDrawer(false);
+    });
     window.matchMedia('(max-width: 767px)').addEventListener('change', setupDiaryPreviews);
     document.addEventListener('astro:before-swap', prepareNextDocument);
     window.addEventListener('pagehide', disposeCap);
