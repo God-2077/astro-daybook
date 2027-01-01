@@ -89,7 +89,7 @@ astro.config.ts  markdown 管线、env schema、集成、alias `@` → `src`；�
 - 日记和文章可用 `cap: true` 验证整篇 Markdown 或 MDX，也可用 [`:::cap` 局部验证块](./docs/markdown.md#局部-cap-验证)。两者并用时只验证整篇。独立页面和关于页仅支持局部验证。使用 Cap 需配置 [`cap.baseUrl` 和 `cap.siteKey`](./docs/configuration.md#cap-人机验证)。
 - `password` 仅支持 Markdown 日记和文章。日记流不下发加密日记的密文。详情页同时启用整篇 Cap 和密码时先验证再输密码。若密码只搭配局部验证块，则先解密再验证片段。
 - 整篇保护用 `src/lib/content/access.ts` 的 `isProtected` 判断，摘要只用公开的 `description` 或固定提示。局部验证用 `src/lib/content/public-markdown.ts` 从自动摘要和全文 RSS 中排除验证块。页面元数据和 Pagefind 索引也不能包含受保护的正文。
-- `src/scripts/client.ts` 仅在前台页面有验证入口时加载 `cap.ts`。同页共用一个 Widget，切页或进入后台时清理未完成的请求和 Worker，验证状态不跨页保存。
+- `src/scripts/client.ts` 仅在页面有验证入口时加载 `cap.ts`。同页共用一个 Widget，隐藏标签页时保留会话，在 Astro 换页或 `pagehide` 时清理未完成的请求和 Worker，验证状态不跨页保存。
 
 ## 4. 样式与布局说明
 

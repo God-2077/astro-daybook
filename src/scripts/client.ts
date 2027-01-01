@@ -630,7 +630,7 @@ function disposeCap(): void {
 
 function setupCap(): void {
   const page = document.querySelector('daybook-cap')?.closest<HTMLElement>('.a-view');
-  if (!page || document.hidden) {
+  if (!page) {
     disposeCap();
     return;
   }
@@ -870,7 +870,6 @@ function boot(): void {
     document.addEventListener('astro:before-swap', () => diaryObserver?.disconnect());
     window.matchMedia('(max-width: 767px)').addEventListener('change', setupDiaryPreviews);
     document.addEventListener('astro:before-swap', prepareNextDocument);
-    document.addEventListener('visibilitychange', setupCap);
     window.addEventListener('pagehide', disposeCap);
     document.addEventListener('astro:after-swap', () => {
       progressNavigation(96);
