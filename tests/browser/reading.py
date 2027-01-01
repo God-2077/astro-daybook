@@ -8,6 +8,42 @@ from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 
 
+def check_navigation(page):
+    page.goto("/")
+    toggle = page.locator("#a-drawer-toggle")
+    drawer = page.locator("#a-drawer")
+    close = page.locator("#a-drawer-close")
+    toggle.click()
+    expect(close).to_be_focused()
+    y = page.evaluate("scrollY")
+    page.keyboard.press("Shift+Tab")
+    expect(drawer.locator("a, button").last).to_be_focused()
+    page.keyboard.press("Tab")
+    expect(close).to_be_focused()
+    assert page.evaluate("scrollY") == y
+    page.keyboard.press("Escape")
+    expect(toggle).to_be_focused()
+
+    toggle.click()
+    group = drawer.locator("[data-drawer-group]").first
+    group.click()
+    page.set_viewport_size({"width": 1024, "height": 640})
+    expect(toggle).to_have_attribute("aria-expanded", "false")
+    expect(group).to_have_attribute("aria-expanded", "false")
+    expect(drawer).to_have_attribute("hidden", "")
+    page.mouse.wheel(0, 400)
+    page.wait_for_function("scrollY > 0")
+    page.evaluate("scrollTo(0, 0)")
+    button = page.locator("[data-menu-btn]").first
+    button.click()
+    page.keyboard.press("Tab")
+    expect(page.locator(".a-subnav:visible a").first).to_be_focused()
+    page.keyboard.press("Escape")
+    expect(button).to_be_focused()
+    expect(button).to_have_attribute("aria-expanded", "false")
+    page.set_viewport_size({"width": 320, "height": 640})
+
+
 def check_reading(page):
     def visit(path):
         page.goto(path, wait_until="domcontentloaded")
@@ -29,6 +65,15 @@ def check_reading(page):
     visit("/page/2")
     toggle = page.locator('.a-entry:has([href$="11-01-long"]) .a-fold-toggle')
     toggle.click()
+    more = page.locator('.a-entry-more[href$="11-01-long"]')
+    more.evaluate("e => e.scrollIntoView({block:'center'})")
+    origin = more.bounding_box()["y"]
+    more.click()
+    page.wait_for_url("**/daily/**")
+    page.go_back()
+    expect(toggle).to_have_attribute("aria-expanded", "true")
+    expect(more).to_be_in_viewport()
+    assert abs(more.bounding_box()["y"] - origin) < 2
     toggle.evaluate("e => e.scrollIntoView({block:'center'})")
     y = toggle.bounding_box()["y"]
     toggle.click()
@@ -89,6 +134,7 @@ def check_images(page):
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
     page = browser.new_page(base_url=sys.argv[1], viewport={"width": 320, "height": 640})
+    check_navigation(page)
     check_reading(page)
     check_images(page)
     browser.close()

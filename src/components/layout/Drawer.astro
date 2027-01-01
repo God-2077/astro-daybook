@@ -17,7 +17,7 @@ function current(link: string) {
 }
 ---
 
-<div class="a-drawer" id="a-drawer" role="dialog" aria-modal="true" aria-label={t('nav.label')} hidden>
+<dialog class="a-drawer" id="a-drawer" aria-modal="true" aria-label={t('nav.label')} hidden>
   <div class="a-drawer-head">
     <span class="a-drawer-brand">{siteConfig.title}</span>
     <button type="button" class="a-iconbtn" id="a-drawer-close" aria-label={t('nav.closeMenu')}>
@@ -81,4 +81,4 @@ function current(link: string) {
     </div>
     {rssEnabled && <a class="a-drawer-rss" href="/feed.xml">{t('nav.rss')}</a>}
   </div>
-</div>
+</dialog>

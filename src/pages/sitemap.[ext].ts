@@ -1,6 +1,5 @@
 import type { APIRoute } from 'astro';
 import { siteConfig } from '../config/site';
-import { t } from '../i18n/current';
 import { formatContentDate } from '../lib/content/date';
 import { collectTaxonomy, entriesForSurface, getAllEntries, isInSitemap } from '../lib/content/entries';
 import { getPageEntries, pageUrl } from '../lib/content/pages';
@@ -25,11 +24,11 @@ function lastModified(date: Date): string {
   return formatContentDate(date, siteConfig.timezone, "yyyy-MM-dd'T'HH:mm:ssxxx");
 }
 
-export const GET: APIRoute = async () => {
-  if (!siteConfig.sitemap.enabled) {
-    return new Response(t('errors.sitemapDisabled'), { status: 404 });
-  }
+export function getStaticPaths() {
+  return siteConfig.sitemap.enabled ? [{ params: { ext: 'xml' } }] : [];
+}
 
+export const GET: APIRoute = async () => {
   const entries = (await getAllEntries()).filter(isInSitemap);
   const daily = await entriesForSurface('home', 'daily');
   const posts = await entriesForSurface('posts', 'post');
