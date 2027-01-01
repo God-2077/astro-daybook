@@ -14,8 +14,8 @@ def check_reading(page):
         page.evaluate("document.fonts.ready")
 
     visit("/")
-    ref = page.locator("#user-content-fnref-fat-fish")
-    note = page.locator("#user-content-fn-fat-fish")
+    ref = page.locator('[id$="-user-content-fnref-fat-fish"]')
+    note = page.locator('[id$="-user-content-fn-fat-fish"]')
     ref.focus()
     page.keyboard.press("Tab")
     assert not note.evaluate("e => e.contains(document.activeElement)")

@@ -1849,7 +1849,12 @@ html[data-view|="detail"] body > main { flex-grow: 1; }
 .a-meta > * + *::before { content: "·"; margin: 0 .55em; color: hsl(var(--border)); }
 .dark .a-meta > * + *::before { color: hsl(var(--muted-foreground) / .55); }
 .a-meta-date { color: hsl(var(--rose)); font-variant-numeric: tabular-nums; }
-.a-meta-tags { color: hsl(var(--muted-foreground)); }
+.a-meta-tags {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: hsl(var(--muted-foreground));
+}
 
 .a-article h1 {
   margin-top: 14px;

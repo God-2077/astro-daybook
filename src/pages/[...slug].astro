@@ -10,7 +10,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { isProtected } from '../lib/content/access';
 import { formatContentDate, formatDisplayDate, weekdayLabel, zonedParts } from '../lib/content/date';
 import { estimateReadingTime, getDescription } from '../lib/content/description';
-import { getAllEntries, getEntryByUrl, isIndexable, taxonomyHref } from '../lib/content/entries';
+import { collectTaxonomy, getAllEntries, getEntryByUrl, isIndexable } from '../lib/content/entries';
 import { hasCapBlocks } from '../lib/content/public-markdown';
 import { renderEntry } from '../lib/content/render';
 import { studioEditUrl } from '../lib/content/studio';
@@ -20,11 +20,12 @@ import type { PostEntry } from '../types/content';
 
 export async function getStaticPaths() {
   const entries = await getAllEntries();
+  const tagLinks = new Map((await collectTaxonomy('tags')).map(({ name, href }) => [name, href]));
   return entries
     .filter((entry) => !entry.data.draft || import.meta.env.DEV)
     .map((entry) => ({
       params: { slug: entry.url.replace(/^\//, '') },
-      props: { url: entry.url },
+      props: { tagHrefs: entry.collection === 'post' ? entry.data.tags.map((tag) => tagLinks.get(tag)) : [] },
     }));
 }
 
@@ -47,6 +48,7 @@ const typeLabel = isPost ? t('content.post') : siteConfig.labels.diary;
 const category = entry.collection === 'post' ? entry.data.categories[0] : entry.data.category;
 const postCategory = post?.data.categories[0];
 const tags = post?.data.tags ?? [];
+const { tagHrefs } = Astro.props;
 const keywords = post?.data.keywords ?? [];
 const section = post?.data.categories[0];
 const rendered = await renderEntry(entry);
@@ -140,7 +142,7 @@ const articleLd = isLocked
                     {tags.map((tag, index) => (
                       <>
                         {index > 0 && ' / '}
-                        <a href={taxonomyHref('tags', tag)}>{tag}</a>
+                        {tagHrefs[index] ? <a href={tagHrefs[index]}>{tag}</a> : tag}
                       </>
                     ))}
                   </span>

@@ -211,6 +211,7 @@ const messages = {
   'search.empty': '沒有找到，換個詞試試。',
   'search.counts': '{diary} {daily} · 文章 {post} · 頁面 {page}',
   'search.viewAllOne': '查看全部 {count} 條',
+  'search.loadMore': '載入更多',
   'search.viewAllOther': '查看全部 {count} 條',
   'search.untitled': '未命名',
 

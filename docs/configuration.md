@@ -138,7 +138,7 @@ nav: [
 
 `footerNav` 只接受一级链接 `{ title, link }[]`，规则与 `nav` 相同。
 
-- 省略时使用当前语言的内置三项：`/archives`、`/friends`、`/feed.xml`（含 RSS）。
+- 省略时使用当前语言的内置三项：`/archives`、`/friends`、`/feed.xml`。关闭 RSS 总开关或默认订阅时，自动省略最后一项。显式配置的站内导航必须指向实际生成的路由，分页从第 2 页开始。
 - 显式配置后值不会被翻译，也不会再自动追加 RSS；需要 RSS 入口就自己写进去。
 - 内链同样在构建期检查路由。
 
@@ -287,11 +287,11 @@ studio: {
 
 | 字段 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `rss.enabled` | `boolean` | `true` | 总开关；关闭后三份 feed 地址返回 404 文案 |
-| `rss.default.enabled` | `boolean` | `true` | 是否输出 `/feed.xml` 的正常内容；关闭后该地址返回 404 文案 |
+| `rss.enabled` | `boolean` | `true` | 总开关；关闭后不生成三份 feed 文件 |
+| `rss.default.enabled` | `boolean` | `true` | 是否输出 `/feed.xml` 的正常内容；关闭后不生成该文件 |
 | `rss.default.scope` | `'all' \| 'diary' \| 'post'` | `'all'` | `/feed.xml` 的收录范围 |
-| `rss.diary.enabled` | `boolean` | `true` | 是否输出 `/feed-diary.xml`（只含日记）；关闭后该地址返回 404 文案 |
-| `rss.posts.enabled` | `boolean` | `true` | 是否输出 `/feed-posts.xml`（只含文章）；关闭后该地址返回 404 文案 |
+| `rss.diary.enabled` | `boolean` | `true` | 是否输出 `/feed-diary.xml`（只含日记）；关闭后不生成该文件 |
+| `rss.posts.enabled` | `boolean` | `true` | 是否输出 `/feed-posts.xml`（只含文章）；关闭后不生成该文件 |
 | `rss.fullText` | `boolean` | `false` | `false` 输出摘要；`true` 输出渲染后的正文 HTML |
 | `rss.limit` | `number` | `20` | 单份 feed 最多条目数，范围 1..200 |
 
@@ -319,6 +319,8 @@ studio: {
 - 构建产物与宿主平台的对应关系见[部署](./deployment.md)。
 
 ### 分类与标签 slug `taxonomy`
+
+同一篇文章的标签和分类去掉首尾空白、空值及重复项，保留首次出现的顺序。每类可见名称的最终路径必须唯一，包括未配置映射的默认路径。冲突时构建会列出两个名称和路径。
 
 | 字段 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |

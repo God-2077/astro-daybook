@@ -422,6 +422,9 @@ function resolveSite(parsed: SiteConfigInput, file: string): SiteConfig {
     },
   };
 
+  if (!parsed.footerNav && (!resolved.rss.enabled || !resolved.rss.default.enabled)) {
+    resolved.footerNav = resolved.footerNav.filter((item) => item.link !== '/feed.xml');
+  }
   validateSite(resolved, file);
   return resolved;
 }

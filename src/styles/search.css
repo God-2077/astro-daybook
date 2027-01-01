@@ -765,3 +765,9 @@ body.a-search-open .a-bottomnav {
     transform: none;
   }
 }
+
+.a-search-more {
+  display: block;
+  margin: 14px auto 24px;
+  min-height: 36px;
+}

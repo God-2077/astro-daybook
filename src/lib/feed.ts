@@ -1,9 +1,8 @@
-import { enUS } from 'date-fns/locale/en-US';
-import { formatInTimeZone } from 'date-fns-tz';
 import { siteConfig } from '../config/site';
 import { localeMeta, t } from '../i18n/current';
 import type { AnyEntry } from '../types/content';
 import { isProtected } from './content/access';
+import { formatContentDate } from './content/date';
 import { getDescription } from './content/description';
 import { getEntryTitle } from './content/title';
 import { absoluteUrl } from './site';
@@ -39,7 +38,7 @@ function cdata(value: string): string {
 }
 
 export function rssDate(date: Date, timeZone: string): string {
-  return formatInTimeZone(date, timeZone, 'EEE, dd MMM yyyy HH:mm:ss xx', { locale: enUS });
+  return formatContentDate(date, timeZone, 'EEE, dd MMM yyyy HH:mm:ss xx');
 }
 
 export function absoluteLinks(html: string): string {

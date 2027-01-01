@@ -6,6 +6,7 @@ import type { RenderedEntry } from '../../lib/content/render';
 import type { DailyEntry } from '../../types/content';
 import Icon from '../common/Icon.astro';
 import CapGate from './CapGate.astro';
+import DiaryBody from './DiaryBody.astro';
 import RenderedBody from './RenderedBody.astro';
 
 interface Props {
@@ -60,7 +61,7 @@ const showTitle = siteConfig.home.showTitles && !entry.data.hideHomeTitle && ent
     <CapGate entry={entry} mode="inline">
       <div class="a-diary-preview">
         <div class="a-entry-text" data-diary-body data-pagefind-ignore>
-          <RenderedBody entry={entry} rendered={rendered} />
+          <DiaryBody url={entry.url}><RenderedBody entry={entry} rendered={rendered} /></DiaryBody>
         </div>
       </div>
     </CapGate>

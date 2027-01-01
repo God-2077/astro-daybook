@@ -1,0 +1,11 @@
+---
+import { scopeDiaryAnchors } from '../../lib/content/diary-anchors';
+
+interface Props {
+  url: string;
+}
+
+const html = scopeDiaryAnchors(await Astro.slots.render('default'), Astro.props.url);
+---
+
+<Fragment set:html={html} />

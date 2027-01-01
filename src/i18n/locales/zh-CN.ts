@@ -209,6 +209,7 @@ const messages = {
   'search.empty': '没有找到，换个词试试。',
   'search.counts': '{diary} {daily} · 文章 {post} · 页面 {page}',
   'search.viewAllOne': '查看全部 {count} 条',
+  'search.loadMore': '加载更多',
   'search.viewAllOther': '查看全部 {count} 条',
   'search.untitled': '未命名',
 

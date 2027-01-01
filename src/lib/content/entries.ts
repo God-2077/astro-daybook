@@ -2,6 +2,8 @@ import { getCollection } from 'astro:content';
 import { siteConfig } from '../../config/site';
 import type { AnyEntry, ContentCollection, DailyData, DailyEntry, HideFrom, PostData, PostEntry } from '../../types/content';
 import { ContentError, ProjectError } from '../errors';
+import { feedRoutes } from '../feed-routes';
+import { pageHref, totalPagesFor } from '../pagination';
 import { isProtected } from './access';
 import { parseContentDate, parseContentDateWithPrecision } from './date';
 import { contentFormat } from './format';
@@ -9,6 +11,7 @@ import { pageUrl } from './page-url';
 import { contentBase, relativePathForCollection } from './paths';
 import { hasCapBlocks } from './public-markdown';
 import { readRawFrontmatter } from './raw';
+import { mappedSlug, taxonomyItems, uniqueNames } from './taxonomy';
 
 export const RESERVED_PREFIXES = ['/page/', '/posts/page/', '/categories/', '/tags/'];
 export const FIXED_ROUTES = new Set([
@@ -156,18 +159,8 @@ async function loadCollection(collection: ContentCollection): Promise<AnyEntry[]
 
       const postData: PostData = {
         ...common,
-        categories: Array.isArray(source.data.categories)
-          ? source.data.categories
-              .filter((item): item is string => typeof item === 'string')
-              .map((item) => item.trim())
-              .filter(Boolean)
-          : [],
-        tags: Array.isArray(source.data.tags)
-          ? source.data.tags
-              .filter((item): item is string => typeof item === 'string')
-              .map((item) => item.trim())
-              .filter(Boolean)
-          : [],
+        categories: uniqueNames(source.data.categories),
+        tags: uniqueNames(source.data.tags),
         keywords: Array.isArray(source.data.keywords)
           ? source.data.keywords
               .filter((item): item is string => typeof item === 'string')
@@ -262,27 +255,19 @@ export async function getEntryByUrl(url: string): Promise<AnyEntry | undefined> 
 }
 
 export function taxonomySlug(kind: 'categories' | 'tags', name: string): string {
-  return siteConfig.taxonomy[kind]?.[name] ?? encodeURIComponent(name);
+  return mappedSlug(siteConfig.taxonomy[kind] ?? {}, name);
 }
 
-export function taxonomyHref(kind: 'categories' | 'tags', name: string): string {
-  return `/${kind}/${taxonomySlug(kind, name)}`;
-}
-
-export async function collectTaxonomy(
-  kind: 'categories' | 'tags',
-): Promise<{ name: string; slug: string; href: string; count: number }[]> {
+function visibleTaxonomy(entries: AnyEntry[], kind: 'categories' | 'tags') {
   const surface = kind === 'categories' ? 'category' : 'tag';
-  const entries = await entriesForSurface(surface, 'post');
-  const counts = new Map<string, number>();
-  for (const entry of entries) {
-    if (entry.collection !== 'post') continue;
-    const values = kind === 'categories' ? entry.data.categories : entry.data.tags;
-    for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1);
-  }
-  return [...counts.entries()]
-    .map(([name, count]) => ({ name, slug: taxonomySlug(kind, name), href: taxonomyHref(kind, name), count }))
-    .sort((a, b) => b.count - a.count || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  const groups = entries.flatMap((entry) =>
+    entry.collection === 'post' && isVisible(entry, surface) ? [entry.data[kind]] : [],
+  );
+  return taxonomyItems(kind, groups, siteConfig.taxonomy[kind] ?? {});
+}
+
+export async function collectTaxonomy(kind: 'categories' | 'tags') {
+  return visibleTaxonomy(await getAllEntries(), kind);
 }
 
 async function validateEntries(entries: AnyEntry[]): Promise<void> {
@@ -332,29 +317,41 @@ async function validateEntries(entries: AnyEntry[]): Promise<void> {
     (await getCollection('pagesCollection')).filter((page) => !page.data.draft || isDev()).map((page) => pageUrl(page.id)),
   );
 
-  validateNavLinks(entries, byUrl, pageUrls);
+  validateNavLinks(entries, pageUrls);
 }
 
-function validateNavLinks(entries: AnyEntry[], byUrl: Map<string, AnyEntry>, pageUrls: Set<string>): void {
-  const taxonomyRoutes = new Set<string>();
-  for (const entry of entries) {
-    if (entry.collection !== 'post') continue;
-    for (const name of entry.data.categories) taxonomyRoutes.add(taxonomyHref('categories', name));
-    for (const name of entry.data.tags) taxonomyRoutes.add(taxonomyHref('tags', name));
+function validateNavLinks(entries: AnyEntry[], routes: Set<string>): void {
+  for (const path of FIXED_ROUTES) {
+    if (path.endsWith('.xml') || path === '/robots.txt') continue;
+    routes.add(path);
   }
-
-  const routeExists = (link: string): boolean => {
-    if (FIXED_ROUTES.has(link) || byUrl.has(link) || taxonomyRoutes.has(link) || pageUrls.has(link)) return true;
-    if (/^\/page\/\d+$/.test(link) || /^\/posts\/page\/\d+$/.test(link)) return true;
-    return false;
-  };
+  if (siteConfig.sitemap.enabled) routes.add('/sitemap.xml');
+  if (siteConfig.robots.enabled) routes.add('/robots.txt');
+  for (const feed of feedRoutes(siteConfig.rss)) routes.add(feed.path);
+  for (const entry of entries) {
+    if (!entry.data.draft || isDev()) routes.add(entry.url);
+  }
+  for (const kind of ['categories', 'tags'] as const) {
+    for (const { href } of visibleTaxonomy(entries, kind)) {
+      routes.add(href);
+      routes.add(decodeURIComponent(href));
+    }
+  }
+  for (const [base, collection, surface] of [
+    ['/', 'daily', 'home'],
+    ['/posts', 'post', 'posts'],
+  ] as const) {
+    const count = entries.filter((entry) => entry.collection === collection && isVisible(entry, surface)).length;
+    const pages = totalPagesFor(count, siteConfig.pagination[collection]);
+    for (let page = 2; page <= pages; page++) routes.add(pageHref(base, page));
+  }
 
   const check = (item: { title?: string; link: string }): void => {
     if (/^https?:\/\//i.test(item.link)) return;
     if (!item.link.startsWith('/')) {
       throw new ProjectError(`导航链接 ${item.link} 必须以 / 开头`, 'src/config/site.ts');
     }
-    if (!routeExists(item.link)) {
+    if (!routes.has(item.link)) {
       const label = item.title ? `（${item.title}）` : '';
       throw new ProjectError(`导航链接 ${item.link}${label}没有对应路由；请修正链接或先创建页面`, 'src/config/site.ts');
     }

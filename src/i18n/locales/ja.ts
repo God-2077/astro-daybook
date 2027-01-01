@@ -213,6 +213,7 @@ const messages = {
   'search.empty': '見つかりませんでした。別の言葉で試してください。',
   'search.counts': '{diary} {daily} · 記事 {post} · ページ {page}',
   'search.viewAllOne': '全 {count} 件を見る',
+  'search.loadMore': 'さらに読み込む',
   'search.viewAllOther': '全 {count} 件を見る',
   'search.untitled': '無題',
 

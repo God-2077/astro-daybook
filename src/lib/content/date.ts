@@ -1,5 +1,5 @@
 import { isValid } from 'date-fns';
-import { formatInTimeZone, fromZonedTime, toZonedTime } from 'date-fns-tz';
+import { fromZonedTime } from 'date-fns-tz';
 
 import { localeMeta } from '../../i18n/current';
 import { ContentError } from '../errors';
@@ -80,8 +80,50 @@ export function parseContentDateWithPrecision(
   invalid(file, field, value, '格式不支持（应为 YYYY-MM-DD、YYYY-MM-DD HH:mm:ss 或带偏移量的 ISO 8601）');
 }
 
+// 直接读取站点时区字段，避免宿主 Date 把夏令时跳过的墙钟时间自动推后一小时。
+const formatters = new Map<string, Intl.DateTimeFormat>();
+function wallClock(date: Date, timeZone: string) {
+  let formatter = formatters.get(timeZone);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      hourCycle: 'h23',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      weekday: 'short',
+      timeZoneName: 'longOffset',
+    });
+    formatters.set(timeZone, formatter);
+  }
+  return Object.fromEntries(formatter.formatToParts(date).map(({ type, value }) => [type, value]));
+}
+
+const months = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+const weekdays = 'Sun Mon Tue Wed Thu Fri Sat'.split(' ');
+
+/** 站点语言包、sitemap 和 RSS 使用的日期格式。 */
 export function formatContentDate(date: Date, timeZone: string, pattern: string): string {
-  return formatInTimeZone(date, timeZone, pattern);
+  const fields = wallClock(date, timeZone);
+  const offset = fields.timeZoneName.slice(3) || '+00:00';
+  const tokens: Record<string, string> = {
+    yyyy: fields.year.padStart(4, '0'),
+    MMM: months[Number(fields.month) - 1],
+    MM: fields.month,
+    dd: fields.day,
+    d: String(Number(fields.day)),
+    EEE: fields.weekday,
+    HH: fields.hour,
+    mm: fields.minute,
+    ss: fields.second,
+    xxx: offset,
+    xx: offset.replace(':', ''),
+    "'T'": 'T',
+  };
+  return pattern.replace(/yyyy|MMM?|dd?|EEE|HH|mm|ss|xxx?|'T'/g, (token) => tokens[token]);
 }
 
 export interface ZonedDateParts {
@@ -95,15 +137,15 @@ export interface ZonedDateParts {
 }
 
 export function zonedParts(date: Date, timeZone: string): ZonedDateParts {
-  const local = toZonedTime(date, timeZone);
+  const fields = wallClock(date, timeZone);
   return {
-    year: local.getFullYear(),
-    month: local.getMonth() + 1,
-    day: local.getDate(),
-    hour: local.getHours(),
-    minute: local.getMinutes(),
-    second: local.getSeconds(),
-    weekday: local.getDay(),
+    year: Number(fields.year),
+    month: Number(fields.month),
+    day: Number(fields.day),
+    hour: Number(fields.hour),
+    minute: Number(fields.minute),
+    second: Number(fields.second),
+    weekday: weekdays.indexOf(fields.weekday),
   };
 }
 
@@ -112,19 +154,19 @@ export function weekdayLabel(weekday: number): string {
 }
 
 export function formatDisplayDate(date: Date, timeZone: string): string {
-  return formatInTimeZone(date, timeZone, localeMeta.datePatterns.display);
+  return formatContentDate(date, timeZone, localeMeta.datePatterns.display);
 }
 
 export function formatDisplayDateTime(date: Date, timeZone: string): string {
-  return formatInTimeZone(date, timeZone, localeMeta.datePatterns.dateTime);
+  return formatContentDate(date, timeZone, localeMeta.datePatterns.dateTime);
 }
 
 export function formatMonthDay(date: Date, timeZone: string): string {
-  return formatInTimeZone(date, timeZone, localeMeta.datePatterns.monthDay);
+  return formatContentDate(date, timeZone, localeMeta.datePatterns.monthDay);
 }
 
 export function formatMonth(date: Date, timeZone: string): string {
-  return formatInTimeZone(date, timeZone, localeMeta.datePatterns.month);
+  return formatContentDate(date, timeZone, localeMeta.datePatterns.month);
 }
 
 /** 2026 · 十月 */
