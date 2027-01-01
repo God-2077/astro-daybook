@@ -1,4 +1,5 @@
 import type { MermaidConfig } from 'mermaid';
+import { copyWithFeedback } from './code-copy';
 
 type Mermaid = typeof import('mermaid').default;
 type Point = { x: number; y: number };
@@ -152,6 +153,7 @@ function syncInteractionState(figure: HTMLElement): void {
  * 平移量按图表实际溢出量夹紧，避免把图拖出视野后找不回来。
  */
 function setView(figure: HTMLElement, next: View): void {
+  if (figure.hasAttribute('data-mermaid-source')) return;
   const canvas = canvasOf(figure);
   const viewport = viewportOf(figure);
   if (!canvas || !viewport) return;
@@ -264,11 +266,33 @@ async function toggleFullscreen(figure: HTMLElement): Promise<void> {
   refreshView(figure);
 }
 
-function applyAction(figure: HTMLElement, action: string): void {
+function showSource(figure: HTMLElement, visible: boolean): void {
+  figure.toggleAttribute('data-mermaid-source', visible);
+  const button = figure.querySelector<HTMLButtonElement>('[data-mermaid-action="toggle-source"]');
+  if (!button) return;
+  const { labelSource, labelDiagram, labelRetry } = button.dataset;
+  const label = figure.dataset.mermaidState === 'error' ? labelRetry : visible ? labelDiagram : labelSource;
+  button.title = label ?? '';
+  button.setAttribute('aria-label', button.title);
+  button.querySelector('use')?.setAttribute('href', visible ? '#i-play' : '#i-code');
+  if (!visible) refreshView(figure);
+}
+
+function applyAction(figure: HTMLElement, button: HTMLButtonElement): void {
+  const action = button.dataset.mermaidAction;
   if (action === 'zoom-in') zoomBy(figure, SCALE_STEP);
   else if (action === 'zoom-out') zoomBy(figure, -SCALE_STEP);
   else if (action === 'reset') resetView(figure);
   else if (action === 'fullscreen') void toggleFullscreen(figure);
+  else if (action === 'copy') {
+    void copyWithFeedback(button, figure.querySelector('.a-mermaid-source')?.textContent ?? '');
+  } else if (action === 'toggle-source' && !isFullscreen(figure)) {
+    if (figure.dataset.mermaidState === 'error') {
+      enqueue(() => renderFigure(figure, false));
+    } else {
+      showSource(figure, !figure.hasAttribute('data-mermaid-source'));
+    }
+  }
 }
 
 function onDocumentClick(event: MouseEvent): void {
@@ -277,10 +301,9 @@ function onDocumentClick(event: MouseEvent): void {
   const button = target.closest<HTMLButtonElement>('[data-mermaid-action]');
   if (!button) return;
   const figure = button.closest<HTMLElement>('[data-mermaid]');
-  const action = button.dataset.mermaidAction;
-  if (!figure || !action) return;
+  if (!figure) return;
   event.preventDefault();
-  applyAction(figure, action);
+  applyAction(figure, button);
 }
 
 function onKey(event: KeyboardEvent): void {
@@ -496,6 +519,7 @@ async function renderFigure(figure: HTMLElement, force: boolean): Promise<void> 
   const code = source.textContent ?? '';
   if (!code.trim()) return;
 
+  const keepSource = figure.dataset.mermaidState === 'done' && figure.hasAttribute('data-mermaid-source');
   figure.dataset.mermaidState = 'rendering';
   if (tools) tools.hidden = true;
   error.hidden = true;
@@ -510,15 +534,17 @@ async function renderFigure(figure: HTMLElement, force: boolean): Promise<void> 
     figure.dataset.mermaidState = 'done';
     error.hidden = true;
     resetView(figure);
-    if (tools) tools.hidden = false;
+    showSource(figure, keepSource);
     syncFullscreenButton(figure);
   } catch {
     figure.dataset.mermaidState = 'error';
     error.hidden = false;
     canvas.replaceChildren();
     resetView(figure);
-    if (tools) tools.hidden = true;
+    if (isFullscreen(figure)) await toggleFullscreen(figure);
+    showSource(figure, true);
   } finally {
+    if (tools) tools.hidden = false;
     for (const temporary of [document.getElementById(id), document.getElementById(`d${id}`)]) {
       if (temporary && !canvas.contains(temporary)) temporary.remove();
     }

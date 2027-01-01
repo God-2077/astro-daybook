@@ -277,8 +277,13 @@ assert.match(
   '裸链接也应在新标签页打开',
 );
 
+const mermaid = read('post/mermaid/index.html');
+assert.match(mermaid, /data-mermaid-action="copy".*?data-mermaid-action="toggle-source".*?data-mermaid-action="fullscreen"/);
+assert.match(mermaid, /<pre[^>]*data-language="mermaid"[^>]*a-mermaid-source astro-code/);
+assert.match(mermaid, /id="i-code"/);
+
 const mdxSyntax = read('post/mdx-syntax/index.html');
-assert.match(mdxSyntax, /渲染出来是：这篇文档构建于 2026/, 'MDX 表达式应在构建期求值');
+assert.match(mdxSyntax, /渲染出来是：这篇文档构建于 \d{4}\/\d{1,2}\/\d{1,2}。/, 'MDX 表达式应在构建期求值');
 assert.match(mdxSyntax, /<h2 id="h-表达式"><svg class="a-h2-star"/, 'MDX 标题应复用 h2 ✦ 管线');
 assert.match(mdxSyntax, /<astro-island[^>]*client="load"/, 'MDX 组件应按 client:load 水合');
 assert.match(mdxSyntax, /<figure class="a-figure"><div class="a-frame">/, 'MDX 单图应转 figure');

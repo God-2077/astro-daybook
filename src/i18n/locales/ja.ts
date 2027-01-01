@@ -291,6 +291,9 @@ const messages = {
   'markdown.mermaidZoomOut': '図を縮小',
   'markdown.mermaidReset': '表示をリセット',
   'markdown.mermaidFullscreen': '全画面表示',
+  'markdown.mermaidSource': 'ソースを表示',
+  'markdown.mermaidDiagram': '図に戻る',
+  'markdown.mermaidRetry': '図の描画を再試行',
   'markdown.mermaidClose': '全画面を終了',
 
   'errors.rssDisabled': 'RSS は無効です',

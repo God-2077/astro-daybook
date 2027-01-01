@@ -287,6 +287,9 @@ const messages = {
   'markdown.mermaidZoomOut': '缩小图表',
   'markdown.mermaidReset': '恢复图表',
   'markdown.mermaidFullscreen': '全屏查看',
+  'markdown.mermaidSource': '查看源码',
+  'markdown.mermaidDiagram': '切回图表',
+  'markdown.mermaidRetry': '重试渲染图表',
   'markdown.mermaidClose': '退出全屏',
 
   'errors.rssDisabled': 'RSS 已关闭',
