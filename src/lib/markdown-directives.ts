@@ -788,6 +788,8 @@ export function remarkMermaid(lang: SiteLang) {
   return (tree: Root): void => {
     visit(tree, 'code', (node: Code, index, parent) => {
       if (node.lang !== 'mermaid' || !parent || index === undefined) return;
+      const copy = translate(lang, 'markdown.copyCode');
+      const source = translate(lang, 'markdown.mermaidSource');
       const fullscreen = translate(lang, 'markdown.mermaidFullscreen');
       const close = translate(lang, 'markdown.mermaidClose');
       const tools =
@@ -798,6 +800,16 @@ export function remarkMermaid(lang: SiteLang) {
         mermaidTool('fullscreen', 'i-expand', fullscreen, {
           'data-label-fullscreen': fullscreen,
           'data-label-close': close,
+        }) +
+        mermaidTool('copy', 'i-copy', copy, {
+          'data-label-copy': copy,
+          'data-label-copied': translate(lang, 'markdown.copied'),
+          'data-label-failed': translate(lang, 'markdown.copyFailed'),
+        }) +
+        mermaidTool('toggle-source', 'i-code', source, {
+          'data-label-source': source,
+          'data-label-diagram': translate(lang, 'markdown.mermaidDiagram'),
+          'data-label-retry': translate(lang, 'markdown.mermaidRetry'),
         }) +
         '</div>';
       const html =

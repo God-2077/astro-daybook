@@ -133,6 +133,12 @@ test('code blocks get a wrapper and a copy button', async () => {
   assert.ok(html.includes('<code>'));
 });
 
+test('only lowercase mermaid fences become diagrams', async () => {
+  const { html } = await renderMarkdown(md('```Mermaid', 'sequenceDiagram', '    A->>B: 你好', '```'));
+  assert.ok(!html.includes('data-mermaid'));
+  assert.ok(html.includes('data-code-copy'));
+});
+
 test('mermaid fences become figures with the source kept for the client', async () => {
   const { html } = await renderMarkdown(md('```mermaid', 'sequenceDiagram', '    A->>B: Hi', '```'));
   assert.ok(html.startsWith('<figure class="a-mermaid" data-mermaid="">'));
@@ -140,7 +146,12 @@ test('mermaid fences become figures with the source kept for the client', async 
   assert.ok(html.includes('data-mermaid-action="zoom-in"'));
   assert.ok(html.includes('data-mermaid-action="zoom-out"'));
   assert.ok(html.includes('data-mermaid-action="reset"'));
-  assert.ok(html.includes('data-mermaid-action="fullscreen"'));
+  assert.match(html, /data-mermaid-action="fullscreen".*data-mermaid-action="copy".*data-mermaid-action="toggle-source"/);
+  assert.ok(html.includes('data-label-copied="已复制"'));
+  assert.ok(html.includes('data-label-failed="复制失败"'));
+  assert.ok(html.includes('data-label-source="查看源码"'));
+  assert.ok(html.includes('data-label-diagram="切回图表"'));
+  assert.ok(html.includes('data-label-retry="重试渲染图表"'));
   assert.ok(html.includes('data-label-fullscreen="全屏查看"'));
   assert.ok(html.includes('data-label-close="退出全屏"'));
   assert.ok(html.includes('<pre class="a-mermaid-source">sequenceDiagram'));

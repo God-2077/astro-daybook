@@ -4658,11 +4658,11 @@ html.is-shot .a-feedhead-art :is(path, rect, circle) {
   opacity: 1;
   pointer-events: auto;
 }
-:is(.a-prose, .a-entry-text) .a-code-copy[data-copied="copied"] {
+:is(.a-prose, .a-entry-text) :is(.a-code-copy, .a-mermaid-tool)[data-copied="copied"] {
   border-color: hsl(var(--rose) / .45);
   color: hsl(var(--rose));
 }
-:is(.a-prose, .a-entry-text) .a-code-copy[data-copied="failed"] {
+:is(.a-prose, .a-entry-text) :is(.a-code-copy, .a-mermaid-tool)[data-copied="failed"] {
   border-color: hsl(var(--alert-caution) / .45);
   color: hsl(var(--alert-caution));
 }
@@ -5015,7 +5015,7 @@ html.is-shot .a-feedhead-art :is(path, rect, circle) {
   cursor: grab;
 }
 :is(.a-prose, .a-entry-text) .a-mermaid[data-mermaid-panning="true"] .a-mermaid-viewport { cursor: grabbing; }
-/* 图表工具条：渲染成功后由 mermaid.ts 取消 hidden。 */
+/* 图表工具条：渲染结束后由 mermaid.ts 取消 hidden。 */
 :is(.a-prose, .a-entry-text) .a-mermaid-tools {
   position: absolute;
   top: 8px;
@@ -5059,7 +5059,13 @@ html.is-shot .a-feedhead-art :is(path, rect, circle) {
   white-space: pre;
   overflow-x: auto;
 }
-:is(.a-prose, .a-entry-text) .a-mermaid[data-mermaid-state="done"] .a-mermaid-source { display: none; }
+:is(.a-prose, .a-entry-text) .a-mermaid[data-mermaid-state="done"]:not([data-mermaid-source]) .a-mermaid-source,
+:is(.a-prose, .a-entry-text) .a-mermaid[data-mermaid-source] .a-mermaid-viewport,
+:is(.a-prose, .a-entry-text) .a-mermaid[data-mermaid-source] .a-mermaid-tool:not([data-mermaid-action="copy"], [data-mermaid-action="toggle-source"]),
+:is(.a-prose, .a-entry-text) .a-mermaid:is(:fullscreen, .is-expanded) [data-mermaid-action="toggle-source"] {
+  display: none;
+}
+:is(.a-prose, .a-entry-text) .a-mermaid[data-mermaid-source] .a-mermaid-source { padding-top: 30px; }
 :is(.a-prose, .a-entry-text) .a-mermaid-canvas {
   display: flex;
   align-items: center;

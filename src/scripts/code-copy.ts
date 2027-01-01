@@ -8,7 +8,7 @@ function fallbackCopy(text: string): boolean {
   buffer.className = 'a-copy-buffer';
   buffer.value = text;
   buffer.setAttribute('readonly', '');
-  document.body.append(buffer);
+  (document.fullscreenElement ?? document.body).append(buffer);
   buffer.select();
   let ok = false;
   try {
@@ -53,6 +53,10 @@ async function copyBlock(button: HTMLButtonElement): Promise<void> {
   const pre = block?.querySelector<HTMLElement>('pre');
   if (!pre) return;
   const text = pre.textContent ?? '';
+  await copyWithFeedback(button, text);
+}
+
+export async function copyWithFeedback(button: HTMLButtonElement, text: string): Promise<void> {
   if (!text) return;
   setFeedback(button, (await copyText(text)) ? 'copied' : 'failed');
 }

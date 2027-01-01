@@ -55,6 +55,9 @@ test('MDX compiles mermaid fences to figures', async () => {
   const html = await compileMdx(md('```mermaid', 'sequenceDiagram', '    A->>B: Hi', '```'));
   assert.ok(html.includes('a-mermaid'));
   assert.ok(html.includes('a-mermaid-source'));
+  assert.ok(html.includes('data-mermaid-action="copy"'));
+  assert.ok(html.includes('data-mermaid-action="toggle-source"'));
+  assert.ok(!html.includes('data-code-copy'));
   assert.ok(!html.includes('language-mermaid'));
 });
 

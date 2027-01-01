@@ -289,6 +289,9 @@ const messages = {
   'markdown.mermaidZoomOut': '縮小圖表',
   'markdown.mermaidReset': '恢復圖表',
   'markdown.mermaidFullscreen': '全螢幕檢視',
+  'markdown.mermaidSource': '查看原始碼',
+  'markdown.mermaidDiagram': '切回圖表',
+  'markdown.mermaidRetry': '重新繪製圖表',
   'markdown.mermaidClose': '退出全螢幕',
 
   'errors.rssDisabled': 'RSS 已關閉',

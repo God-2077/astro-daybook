@@ -304,6 +304,9 @@ const messages = {
   'markdown.mermaidZoomOut': 'Zoom out',
   'markdown.mermaidReset': 'Reset view',
   'markdown.mermaidFullscreen': 'Fullscreen',
+  'markdown.mermaidSource': 'View source',
+  'markdown.mermaidDiagram': 'Show diagram',
+  'markdown.mermaidRetry': 'Retry rendering diagram',
   'markdown.mermaidClose': 'Exit fullscreen',
 
   'errors.rssDisabled': 'RSS is disabled',
