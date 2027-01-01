@@ -49,7 +49,7 @@ export async function mountCap(page: HTMLElement, signal: AbortSignal): Promise<
   while (!signal.aborted && page.isConnected && getComputedStyle(page).opacity === '0') {
     await new Promise(requestAnimationFrame);
   }
-  if (signal.aborted || !page.isConnected || document.hidden) return;
+  if (signal.aborted || !page.isConnected) return;
   const primary = gates.find((gate) => gate.getClientRects().length > 0) ?? gates[0];
   const mount = primary?.querySelector('.a-cap-mount');
   const template = primary?.querySelector<HTMLTemplateElement>('template[data-widget]');
