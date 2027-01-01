@@ -282,6 +282,7 @@ const messages = {
   'markdown.githubLicense': '授權條款',
   'markdown.githubFallback': '在 GitHub 檢視儲存庫',
   'markdown.githubView': '在 GitHub 檢視 {repo}',
+  'markdown.copyImage': '複製圖片',
   'markdown.copyCode': '複製程式碼',
   'markdown.copied': '已複製',
   'markdown.copyFailed': '複製失敗',

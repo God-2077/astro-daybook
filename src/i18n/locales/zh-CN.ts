@@ -280,6 +280,7 @@ const messages = {
   'markdown.githubLicense': '许可证',
   'markdown.githubFallback': '在 GitHub 查看仓库',
   'markdown.githubView': '在 GitHub 查看 {repo}',
+  'markdown.copyImage': '复制图片',
   'markdown.copyCode': '复制代码',
   'markdown.copied': '已复制',
   'markdown.copyFailed': '复制失败',

@@ -284,6 +284,7 @@ const messages = {
   'markdown.githubLicense': 'ライセンス',
   'markdown.githubFallback': 'GitHub でリポジトリを見る',
   'markdown.githubView': 'GitHub で {repo} を見る',
+  'markdown.copyImage': '画像をコピー',
   'markdown.copyCode': 'コードをコピー',
   'markdown.copied': 'コピーしました',
   'markdown.copyFailed': 'コピーできませんでした',

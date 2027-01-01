@@ -56,6 +56,9 @@ test('MDX compiles mermaid fences to figures', async () => {
   assert.ok(html.includes('a-mermaid'));
   assert.ok(html.includes('a-mermaid-source'));
   assert.ok(html.includes('data-mermaid-action="copy"'));
+  assert.ok(html.includes('aria-label="复制图片"'));
+  assert.ok(html.includes('data-label-image="复制图片"'));
+  assert.ok(html.includes('data-label-code="复制代码"'));
   assert.ok(html.includes('data-mermaid-action="toggle-source"'));
   assert.ok(!html.includes('data-code-copy'));
   assert.ok(!html.includes('language-mermaid'));
