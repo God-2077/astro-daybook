@@ -1933,9 +1933,9 @@ html[data-view|="detail"] body > main { flex-grow: 1; }
   line-height: 1.9;
   color: hsl(var(--foreground));
 }
+:where(.a-prose p) { margin: 0; }
 .a-prose > * + * { margin-top: 1.15em; }
 :is(.a-prose, .a-entry-text) > h2:first-child { margin-top: .4em; }
-.a-prose p { margin: 0; }
 :is(.a-prose, .a-entry-text) h2 {
   margin-top: 2.4em;
   margin-bottom: .8em;
