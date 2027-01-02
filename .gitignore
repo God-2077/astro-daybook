@@ -168,3 +168,6 @@ design
 /content/
 
 !.cache/meting-api-data.json
+
+# 私人文件
+/daily/
