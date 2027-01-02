@@ -44,6 +44,29 @@ def check_navigation(page):
     page.set_viewport_size({"width": 320, "height": 640})
 
 
+def check_diary_spacing(page):
+    page.goto("/")
+    page.evaluate("document.fonts.ready")
+    entry = page.locator('.a-entry:has([href$="11-13-pin"])')
+    body = entry.locator(".a-entry-text")
+    more = entry.locator(".a-entry-more")
+    toggle = entry.locator(".a-fold-toggle")
+    for width, lines in [(1440, 6), (375, 5)]:
+        page.set_viewport_size({"width": width, "height": 800})
+        body.evaluate("el => el.innerHTML = '<p>一行日记</p>'")
+        expect(toggle).to_be_hidden()
+        first = body.locator("p").first.bounding_box()
+        gap = more.bounding_box()["y"] - first["y"] - first["height"]
+
+        # 让折叠边界落在两段之间，最后一段的下方应与短日记留白相同。
+        body.evaluate("el => el.innerHTML = '<p>一行日记</p>'.repeat(8)")
+        expect(toggle).to_be_visible()
+        last = body.locator("p").nth(lines - 1).bounding_box()
+        assert abs(more.bounding_box()["y"] - last["y"] - last["height"] - gap) < 1
+        assert toggle.bounding_box()["height"] == more.bounding_box()["height"]
+    page.set_viewport_size({"width": 320, "height": 640})
+
+
 def check_reading(page):
     def visit(path):
         page.goto(path, wait_until="domcontentloaded")
@@ -52,6 +75,10 @@ def check_reading(page):
     visit("/")
     ref = page.locator('[id$="-user-content-fnref-fat-fish"]')
     note = page.locator('[id$="-user-content-fn-fat-fish"]')
+    assert note.evaluate("""el => {
+        const style = getComputedStyle(el.closest('.a-footnotes'));
+        return parseFloat(style.marginTop) < parseFloat(style.lineHeight);
+    }""")
     ref.focus()
     page.keyboard.press("Tab")
     assert not note.evaluate("e => e.contains(document.activeElement)")
@@ -72,6 +99,8 @@ def check_reading(page):
     page.wait_for_url("**/daily/**")
     page.go_back()
     expect(toggle).to_have_attribute("aria-expanded", "true")
+    # 等待返回动画结束，避免 Playwright 在切页中滚动按钮再点击。
+    page.wait_for_function("!document.activeViewTransition")
     expect(more).to_be_in_viewport()
     assert abs(more.bounding_box()["y"] - origin) < 2
     toggle.evaluate("e => e.scrollIntoView({block:'center'})")
@@ -135,6 +164,7 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
     page = browser.new_page(base_url=sys.argv[1], viewport={"width": 320, "height": 640})
     check_navigation(page)
+    check_diary_spacing(page)
     check_reading(page)
     check_images(page)
     browser.close()

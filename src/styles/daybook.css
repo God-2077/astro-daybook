@@ -847,12 +847,11 @@ html[data-theme-pref="system"] .a-ico-auto { display: block; }
   color: hsl(var(--muted-foreground));
 }
 .a-entry-dot { color: hsl(var(--muted-foreground)); }
+.a-entry-more, .a-fold-toggle { min-height: 24px; font-size: 11.5px; }
 .a-entry-more {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-height: 24px;
-  font-size: 11.5px;
   letter-spacing: .06em;
   color: hsl(var(--rose));
   text-decoration: none;
@@ -880,7 +879,7 @@ html[data-theme-pref="system"] .a-ico-auto { display: block; }
     }
   }
 }
-.a-fold-toggle { margin-left: auto; font-size: 11.5px; }
+.a-fold-toggle { margin-left: auto; }
 .a-fold-toggle .a-ico { color: hsl(var(--muted-foreground)); }
 .a-fold-toggle[aria-expanded="true"] .a-chev { transform: rotate(180deg); }
 
@@ -3868,6 +3867,7 @@ html.dark .a-fold-toggle .a-chev { color: hsl(var(--rose)); }
   line-height: 1.85;
   color: hsl(var(--muted-foreground));
 }
+.a-entry-text .a-footnotes { margin-top: 1.2em; padding-top: .6em; }
 :is(.a-prose, .a-entry-text) .a-footnotes ol { padding-left: 1.4em; }
 :is(.a-prose, .a-entry-text) .a-fn-ref,
 :is(.a-prose, .a-entry-text) [data-footnote-ref] {

@@ -667,20 +667,46 @@ function setupCap(): void {
     });
 }
 
-// 只避开横跨截断线的文字，图片可以局部显示。
+// 折叠到最后一个完整块或文字行的底部，不保留下一段的段前空白。
 function diaryCut(body: HTMLElement, top: number, limit: number): number {
   const edge = top + limit;
-  const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+  const walker = document.createTreeWalker(body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
   const range = document.createRange();
-  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    if (!node.textContent?.trim()) continue;
+  let bottom = top;
+  let cut = edge;
+  let lastLine: { rect: DOMRect; parent: Element } | undefined;
+  scan: for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (node instanceof Element) {
+      const rect = node.getBoundingClientRect();
+      // 隐藏元素的空矩形位于视口原点，滚动后不能用它判断截断位置。
+      if (!rect.height) continue;
+      if (rect.top >= edge) break;
+      if (rect.bottom <= edge) {
+        bottom = Math.max(bottom, rect.bottom);
+      } else if (node.matches('img, video, audio, iframe, canvas, svg')) {
+        // 图片等媒体仍可局部显示。
+        return limit;
+      }
+      continue;
+    }
+    if (!node.textContent?.trim() || !node.parentElement) continue;
     range.selectNodeContents(node);
     for (const rect of range.getClientRects()) {
-      if (rect.top >= edge) return limit;
-      if (rect.bottom > edge && rect.top > top) return Math.floor(rect.top - top);
+      if (!rect.height) continue;
+      if (rect.bottom > edge) {
+        if (rect.top > top) cut = Math.min(edge, rect.top);
+        break scan;
+      }
+      if (rect.bottom > bottom) lastLine = { rect, parent: node.parentElement };
     }
   }
-  return limit;
+  // 段内截断时，Range 只覆盖字形，补回最后一行下半边的留白。
+  if (lastLine && lastLine.rect.bottom > bottom) {
+    const { rect, parent } = lastLine;
+    const lineHeight = Number.parseFloat(getComputedStyle(parent).lineHeight) || rect.height;
+    bottom = rect.bottom + Math.max(0, lineHeight - rect.height) / 2;
+  }
+  return Math.min(cut, bottom > top ? bottom : edge) - top;
 }
 
 function measureDiary(body: HTMLElement): void {
