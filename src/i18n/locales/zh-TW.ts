@@ -81,7 +81,6 @@ const messages = {
   'home.metaTotal': '共 {entries}',
   'home.metaPinned': '{pinned}置頂',
   'home.metaSorted': '按時間倒序',
-  'home.pinnedGroup': '置頂',
   'home.emptyTitle': '還沒有{diary}',
   'home.emptyNote': '第一篇往往最難寫，寫一句也算。',
   'home.pagination': '{diary}分頁',

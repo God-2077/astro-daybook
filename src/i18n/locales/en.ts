@@ -94,7 +94,6 @@ const messages = {
   'home.metaTotal': '{entries} total',
   'home.metaPinned': '{pinned}',
   'home.metaSorted': 'Most recent first',
-  'home.pinnedGroup': 'Pinned',
   'home.emptyTitle': 'No {diary} yet',
   'home.emptyNote': 'The first one is always the hardest. Even a single line counts.',
   'home.pagination': '{diary} pagination',

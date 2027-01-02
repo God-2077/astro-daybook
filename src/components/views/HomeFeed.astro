@@ -6,6 +6,7 @@ import type { RenderedEntry } from '../../lib/content/render';
 import { renderEntry } from '../../lib/content/render';
 import type { DailyEntry } from '../../types/content';
 import EmptyState from '../common/EmptyState.astro';
+import Icon from '../common/Icon.astro';
 import Pager from '../common/Pager.astro';
 import DiaryEntry from '../content/DiaryEntry.astro';
 
@@ -24,13 +25,13 @@ interface FeedItem {
 
 interface DayGroup {
   key: string;
-  /** 两位日号；所有月份的日期排版保持一致。 */
-  day: string;
-  weekday: string;
+  date: string;
+  note: string;
   items: FeedItem[];
 }
 
-interface MonthGroup {
+interface FeedGroup {
+  pinned: boolean;
   label: string;
   count: number;
   days: DayGroup[];
@@ -48,90 +49,70 @@ const rendered = await Promise.all(
   }),
 );
 
-/** 把条目归入所属那一天；同一天的条目落在同一个日期分组里。 */
-const dayOf = (days: DayGroup[], item: FeedItem, parts: ReturnType<typeof zonedParts>): DayGroup => {
-  const key = `${parts.year}-${pad(parts.month)}-${pad(parts.day)}`;
-  let day = days.find((candidate) => candidate.key === key);
-  if (!day) {
-    day = {
-      key,
-      day: pad(parts.day),
-      weekday: weekdayLabel(parts.weekday),
-      items: [],
-    };
-    days.push(day);
-  }
-  day.items.push(item);
-  return day;
+// 置顶跨月共用一个分组，年月随日期显示。普通日记仍按月分组。
+const pins: FeedGroup = {
+  pinned: true,
+  label: t('content.pinnedDaily', { diary: siteConfig.labels.diary }),
+  count: 0,
+  days: [],
 };
-
-const pinnedMonths = new Map<string, MonthGroup>();
-const months = new Map<string, MonthGroup>();
-let pinnedCount = 0;
+const months = new Map<string, FeedGroup>();
 for (const item of rendered) {
   const { parts, entry } = item;
   const monthKey = `${parts.year}-${pad(parts.month)}`;
-  const groups = entry.data.pin ? pinnedMonths : months;
-  let month = groups.get(monthKey);
-  if (!month) {
-    month = { label: monthLabel(entry.data.date, siteConfig.timezone), count: 0, days: [] };
-    groups.set(monthKey, month);
+  let group = entry.data.pin ? pins : months.get(monthKey);
+  if (!group) {
+    group = { pinned: false, label: monthLabel(entry.data.date, siteConfig.timezone), count: 0, days: [] };
+    months.set(monthKey, group);
   }
-  if (entry.data.pin) pinnedCount += 1;
-  month.count += 1;
-  dayOf(month.days, item, parts);
+  group.count += 1;
+  const key = `${monthKey}-${pad(parts.day)}`;
+  let day = group.days.find((candidate) => candidate.key === key);
+  if (!day) {
+    const weekday = weekdayLabel(parts.weekday);
+    day = {
+      key,
+      date: group.pinned ? `${pad(parts.month)} / ${pad(parts.day)}` : pad(parts.day),
+      note: group.pinned ? `${parts.year} · ${weekday}` : weekday,
+      items: [],
+    };
+    group.days.push(day);
+  }
+  day.items.push(item);
 }
 
-const sections = [
-  ...(pinnedCount ? [{ pinned: true, months: [...pinnedMonths.values()] }] : []),
-  ...[...months.values()].map((month) => ({ pinned: false, months: [month] })),
-];
+const sections = [...months.values()];
+if (pins.count) sections.unshift(pins);
 ---
 
 <div class="a-feed" id="a-feed">
   {
-    sections.map(({ pinned, months }) => {
-      const MonthHeading = pinned ? 'h3' : 'h2';
-      const DayHeading = pinned ? 'h4' : 'h3';
-      return (
-        <section class:list={['a-month-group', { 'a-month-group--pinned': pinned }]}>
-          {pinned && (
-            <div class="a-month">
-              <h2 class="a-month-label">{t('home.pinnedGroup')}</h2>
-              <div class="a-month-count">{tCount('entries', pinnedCount)}</div>
-            </div>
-          )}
-          {months.map((month) => (
-            <>
-              <div class:list={['a-month', { 'a-month-sub': pinned }]}>
-                <MonthHeading class="a-month-label">{month.label}</MonthHeading>
-                {!pinned && <div class="a-month-count">{tCount('entries', month.count)}</div>}
-              </div>
-              {month.days.map((day) => (
-                <section class="a-day-group">
-                  <DayHeading class="a-day-head">
-                    <time class="a-day-date" datetime={day.key}>
-                      <span class="a-day-num">{day.day}</span>
-                      <span class="a-day-wd">{day.weekday}</span>
-                    </time>
-                  </DayHeading>
-                  <div class="a-day-entries">
-                    {day.items.map((item) => (
-                      <DiaryEntry
-                        entry={item.entry}
-                        rendered={item.rendered}
-                        time={item.time}
-                        titleLevel={pinned ? 'h5' : 'h4'}
-                      />
-                    ))}
-                  </div>
-                </section>
+    sections.map(({ pinned, label, count, days }) => (
+      <section class:list={['a-month-group', { 'a-month-group--pinned': pinned }]}>
+        <div class={pinned ? 'a-pin-heading' : 'a-month'}>
+          <h2 class="a-month-label">
+            {pinned && <Icon name="i-pin" className="a-ico" />}
+            {label}
+          </h2>
+          <div class="a-month-count">{tCount('entries', count)}</div>
+        </div>
+        {days.map((day) => (
+          <section class="a-day-group">
+            <h3 class="a-day-head">
+              <time class="a-day-date" datetime={day.key}>
+                <span class="a-day-num">{day.date}</span>
+                <span class="a-day-wd">{day.note}</span>
+              </time>
+            </h3>
+            <div class="a-day-entries">
+              {day.items.map((item) => (
+                <DiaryEntry entry={item.entry} rendered={item.rendered} time={item.time} />
               ))}
-            </>
-          ))}
-        </section>
-      );
-    })
+            </div>
+          </section>
+        ))}
+      </section>
+    ))
   }
   {
     totalItems === 0 && (

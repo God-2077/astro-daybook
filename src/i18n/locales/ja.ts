@@ -81,7 +81,6 @@ const messages = {
   'home.metaTotal': '全 {entries}',
   'home.metaPinned': '{pinned}を固定',
   'home.metaSorted': '新しい順',
-  'home.pinnedGroup': '固定',
   'home.emptyTitle': 'まだ{diary}がありません',
   'home.emptyNote': '最初の一篇は、いちばん難しい。ひと言でも大丈夫。',
   'home.pagination': '{diary}のページ送り',

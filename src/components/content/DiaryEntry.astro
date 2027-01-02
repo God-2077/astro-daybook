@@ -13,26 +13,24 @@ interface Props {
   entry: DailyEntry;
   rendered: RenderedEntry | null;
   time?: string;
-  titleLevel: 'h4' | 'h5';
 }
 
-const { entry, rendered, time, titleLevel: Title } = Astro.props;
+const { entry, rendered, time } = Astro.props;
 const locked = rendered === null;
 const cap = !locked && entry.data.cap;
 const expanded = !locked && (cap || hasCapBlocks(entry));
 const draft = entry.data.draft && import.meta.env.DEV;
-const status = locked ? 'lockedDaily' : entry.data.pin ? 'pinnedDaily' : undefined;
 const showTitle = siteConfig.home.showTitles && !entry.data.hideHomeTitle && entry.data.title.trim().length > 0;
 ---
 
 <article class:list={['a-entry', { 'a-entry--pinned': entry.data.pin, 'a-entry--locked': locked, 'a-entry--cap': cap }]} data-entry>
   {
-    (status || draft) && (
+    (locked || draft) && (
       <p class="a-entry-pin">
-        {status && (
+        {locked && (
           <>
-            <Icon name={locked ? 'i-lock' : 'i-pin'} className="a-ico" />
-            {t(`content.${status}`, { diary: siteConfig.labels.diary })}
+            <Icon name="i-lock" />
+            {t('content.lockedDaily', { diary: siteConfig.labels.diary })}
           </>
         )}
         {draft && <span class="a-draft">{t('common.draft')}</span>}
@@ -48,9 +46,9 @@ const showTitle = siteConfig.home.showTitles && !entry.data.hideHomeTitle && ent
   }
   {
     showTitle && (
-      <Title class="a-entry-title">
+      <h4 class="a-entry-title">
         <a href={entry.url}>{entry.data.title}</a>
-      </Title>
+      </h4>
     )
   }
   {locked ? (
@@ -76,7 +74,7 @@ const showTitle = siteConfig.home.showTitles && !entry.data.hideHomeTitle && ent
       )
     }
     <a class="a-entry-more" href={entry.url}>
-      {locked ? t('content.unlock') : t('content.view', { diary: siteConfig.labels.diary })} <span class="a-entry-arrow" aria-hidden="true">{entry.data.pin ? '↗' : '→'}</span>
+      {locked ? t('content.unlock') : t('content.view', { diary: siteConfig.labels.diary })} <span class="a-entry-arrow" aria-hidden="true">→</span>
     </a>
     {
       !locked && (
